@@ -1,0 +1,20 @@
+{
+  "version": 3,
+  "artifactType": {
+    "type": "APK",
+    "kind": "Directory"
+  },
+  "applicationId": "com.infotute.flutter",
+  "variantName": "release",
+  "elements": [
+    {
+      "type": "SINGLE",
+      "filters": [],
+      "attributes": [],
+      "versionCode": 28,
+      "versionName": "3.17.0",
+      "outputFile": "com.infotute.flutter_v3.17.0_21092023_104339-release.apk"
+    }
+  ],
+  "elementType": "File"
+}

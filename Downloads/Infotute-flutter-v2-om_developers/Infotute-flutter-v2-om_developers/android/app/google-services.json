@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "417314213397",
+    "project_id": "infotute-75e5b",
+    "storage_bucket": "infotute-75e5b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:417314213397:android:aca4bd7468cf1923bd081c",
+        "android_client_info": {
+          "package_name": "com.infotute.android"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC0GpOifzDRJO0Ncx4epwNMEqMz7NOM-Jc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
