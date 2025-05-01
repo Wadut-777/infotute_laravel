@@ -1,0 +1,265 @@
+@extends('layouts.master1')
+
+@section('title')
+    Quiz
+@endsection
+
+@section('custom-style')
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
+
+    <style>
+        td {
+            cursor              :   pointer;
+        }
+        a {
+            cursor              :   pointer;
+        }
+        span{
+            cursor              :   pointer;
+        }
+    </style>
+@endsection
+@section('main-content')
+    <br><br>
+    <div class="container">
+        @if ($errors->any())
+            <div class="alert alert-danger alert-dismissible">
+                <button type="button" class="close" data-dismiss="alert">&times;</button>
+                <ul>
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        @if(session('success'))
+            <div class="container h-100 d-flex justify-content-center">
+                <div class="alert alert-success alert-dismissible">
+                    <button type="button" class="close" data-dismiss="alert">&times;</button>
+                    {{session('success')}}
+                </div>
+            </div>
+        @endif
+
+        @if(session('error'))
+            <div class="container h-100 d-flex justify-content-center">
+                <div class="alert alert-danger alert-dismissible">
+                    <button type="button" class="close" data-dismiss="alert">&times;</button>
+                    {{session('error')}}
+                </div>
+            </div>
+        @endif
+
+        <h1>Student ID : {{$studentId}}</h1>
+
+        <span style="font-weight: bold;font-size: 20px">Questions : </span><br>
+
+        @foreach($questionDistribution as $singleCategoryMarkCount)
+            <span style="font-weight: bold;font-size: 15px">Mark : {{$singleCategoryMarkCount->mark}}</span><br>
+            @php $sl=0; @endphp
+            @foreach($retrieveQuizQuestion as $singleRandomQuestion)
+                @if($singleRandomQuestion->mark==$singleCategoryMarkCount->mark)
+                    @php $sl++; @endphp
+                    @if($sl<=$singleCategoryMarkCount->required_question)
+                        <div id="question{{$singleRandomQuestion->id}}" >
+                            <div class="row" style="background: #80bdff;">
+                                <div class="col-sm-12" style="padding-left: 5%;font-size: 15px">
+                                    <span style="font-size: 15px;font-weight: bold">Qn {{$sl}}.</span>
+                                    <b>{!!$singleRandomQuestion->question!!}</b>
+                                </div>
+                            </div>
+
+                            <div class="" id="qn{{$singleRandomQuestion->id}}">
+                                @if($singleRandomQuestion->qn_type=='essay')
+                                    @foreach($retrieveStudentAnswers as $singleStudentAnswer)
+                                        @if($singleRandomQuestion->id==$singleStudentAnswer->qn_id)
+                                            <textarea class="form-control" disabled maxlength   ="{{$singleRandomQuestion->max_char}}" style="width: 100%;margin-top: 1%;" rows="5">{{$singleStudentAnswer->answer}}</textarea>
+                                            <p style="color: red;font-size: 13px">Maximum Characters : {{$singleRandomQuestion->max_char}}</p>
+                                        @endif
+                                    @endforeach
+                                @elseif($singleRandomQuestion->qn_type=='multiple')
+                                    {{--@php $mark  =   0; @endphp--}}
+                                    {{--@php $check =   0;@endphp--}}
+                                    @foreach($retrieveQuizQuestionAnswers as $singleAnswer)
+                                        @if($singleAnswer->qn_id==$singleRandomQuestion->id)
+                                            @php $correct   =   0; @endphp
+                                            @foreach($retrieveStudentAnswers as $singleStudentAnswer)
+                                                @if(($singleRandomQuestion->id==$singleStudentAnswer->qn_id)&&($singleStudentAnswer->answer_id==$singleAnswer->id))
+                                                    @php $correct   =   1; @endphp
+                                                @endif
+                                            @endforeach
+                                            @if($correct==1)
+                                                <br>
+                                                @if($singleAnswer->correct==1)
+                                                    <input type="radio" disabled checked> {{$singleAnswer->answer}}<i class="fa fa-check" style="color: green;padding-left: 1%"></i>
+                                                    @php $check =   1;@endphp
+                                                    @php $mark  =   $singleRandomQuestion->mark; @endphp
+                                                @else
+                                                    <input type="radio" disabled checked> {{$singleAnswer->answer}}<i class="fa fa-times" style="color: red;padding-left: 1%"></i>
+                                                    @php $check =   -1;@endphp
+                                                    @php $mark  =   $retrieveQuizDetail->negative_point_numerator/$retrieveQuizDetail->negative_point_denomenator; @endphp
+                                                @endif
+                                            @else
+                                                <br>
+                                                <input type="radio" disabled> {{$singleAnswer->answer}}
+                                                @if($singleAnswer->correct==1)
+                                                    <i class="fa fa-check" style="color: green;padding-left: 1%"></i>
+                                                @endif
+                                            @endif
+                                        @endif
+                                    @endforeach
+                                    {{--@if($check==1)--}}
+                                        {{--<p style="color: #0000FF;">Mark(s) Secured : {{$mark}}</p>--}}
+                                    {{--@elseif($check==-1)--}}
+                                        {{--<p style="color: #0000FF;">Mark(s) Deducted : {{$mark}}</p>--}}
+                                    {{--@elseif($check==0)--}}
+                                        {{--<p style="color: #0000FF;">Mark(s) Secured : {{$mark}}</p>--}}
+                                    {{--@endif--}}
+                                @elseif($singleRandomQuestion->qn_type=='checkbox')
+                                    @foreach($retrieveQuizQuestionAnswers as $singleAnswer)
+                                        @if($singleAnswer->qn_id==$singleRandomQuestion->id)
+                                            @php $correct   =   0; @endphp
+                                            @foreach($retrieveStudentAnswers as $singleStudentAnswer)
+                                                @if(($singleRandomQuestion->id==$singleStudentAnswer->qn_id)&&($singleStudentAnswer->answer_id==$singleAnswer->id))
+                                                    @php $correct   =   1; @endphp
+                                                @endif
+                                            @endforeach
+                                            @if($correct==1)
+                                                <br>
+                                                @if($singleAnswer->correct==1)
+                                                    <input type="checkbox" disabled checked>  {{$singleAnswer->answer}}<i class="fa fa-check" style="color: green;padding-left: 1%"></i>
+                                                @else
+                                                    <input type="checkbox" disabled checked>  {{$singleAnswer->answer}}<i class="fa fa-times" style="color: red;padding-left: 1%"></i>
+                                                @endif
+                                            @else
+                                                <br>
+                                                <input type="checkbox" disabled>  {{$singleAnswer->answer}}
+                                                @if($singleAnswer->correct==1)
+                                                    <i class="fa fa-check" style="color: green;padding-left: 1%"></i>
+                                                @endif
+                                            @endif
+                                        @endif
+                                    @endforeach
+
+                                @elseif($singleRandomQuestion->qn_type=='trueFalse')
+                                    {{--@php $mark  =   0; @endphp--}}
+                                    {{--@php $check =   0;@endphp--}}
+                                    @foreach($retrieveQuizQuestionAnswers as $singleAnswer)
+                                        @if($singleAnswer->qn_id==$singleRandomQuestion->id)
+                                            @php $correct   =   0; @endphp
+                                            @foreach($retrieveStudentAnswers as $singleStudentAnswer)
+                                                @if(($singleRandomQuestion->id==$singleStudentAnswer->qn_id)&&($singleStudentAnswer->answer_id==$singleAnswer->id))
+                                                    @php $correct   =   1; @endphp
+                                                @endif
+                                            @endforeach
+                                            @if($correct==1)
+                                                <br>
+                                                @if($singleAnswer->correct==1)
+                                                    <input type="radio" checked disabled>{{$singleAnswer->answer}}<i class="fa fa-check" style="color: green;padding-left: 1%"></i>
+                                                    @php $check =   1;@endphp
+                                                    @php $mark  =   $singleRandomQuestion->mark; @endphp
+                                                @else
+                                                    <input type="radio" checked disabled>{{$singleAnswer->answer}}<i class="fa fa-times" style="color: red;padding-left: 1%"></i>
+                                                    @php $check =   -1;@endphp
+                                                    @php $mark  =  - $retrieveQuizDetail->negative_point_numerator/$retrieveQuizDetail->negative_point_denomenator; @endphp
+                                                @endif
+                                            @else
+                                                <br>
+                                                <input type="radio" disabled>  {{$singleAnswer->answer}}
+                                            @endif
+                                        @endif
+                                    @endforeach
+                                    {{--@if($check==1)--}}
+                                        {{--<p style="color: #0000FF;">Mark(s) Secured : {{$mark}}</p>--}}
+                                    {{--@elseif($check==-1)--}}
+                                        {{--<p style="color: #0000FF;">Mark(s) Deducted : {{$mark}}</p>--}}
+                                    {{--@elseif($check==0)--}}
+                                        {{--<p style="color: #0000FF;">Mark(s) Secured : {{$mark}}</p>--}}
+                                    {{--@endif--}}
+
+                                @elseif($singleRandomQuestion->qn_type=='blank')
+                                    @foreach($retrieveQuizQuestionAnswersBlank as $singleAnswer)
+                                        @if($singleAnswer->qn_id==$singleRandomQuestion->id)
+                                            @php $correct   =   0; @endphp
+                                            @foreach($retrieveStudentAnswers as $singleStudentAnswer)
+                                                @if(($singleRandomQuestion->id==$singleStudentAnswer->qn_id)&&($singleStudentAnswer->answer_id==$singleAnswer->id))
+                                                    @php $correct   =   1; @endphp
+                                                    <br>
+                                                    @if($singleAnswer->answer==$singleStudentAnswer->answer)
+
+                                                        <div class="col-auto">
+                                                            <div class="input-group mb-2">
+                                                                <div class="input-group-prepend">
+                                                                    <div class="input-group-text">
+                                                                        <i class="fa fa-check" style="color: green;"></i>
+                                                                    </div>
+                                                                </div>
+                                                                <input type="text" disabled class="form-control" value="{{$singleStudentAnswer->answer}}" style="width: 50%">
+                                                            </div>
+                                                        </div>
+                                                    @else
+                                                        <div class="col-auto">
+                                                            <div class="input-group mb-2">
+                                                                <div class="input-group-prepend">
+                                                                    <div class="input-group-text">
+                                                                        <i class="fa fa-times" style="color: red;padding-left: 1%"></i>
+                                                                    </div>
+                                                                </div>
+                                                                <input type="text" disabled class="form-control" value="{{$singleStudentAnswer->answer}}" style="width: 30%">
+                                                            </div>
+                                                        </div>
+                                                    @endif
+                                                @endif
+                                            @endforeach
+                                            @if($correct==1)
+                                                {{--<br>
+                                                @if($singleAnswer->answer==$singleStudentAnswer->answer)
+                                                    <i class="fa fa-check" style="color: green;padding-left: 1%"></i><input type="text" disabled class="form-control" value="{{$singleStudentAnswer->answer}}" style="width: 30%">
+                                                @else
+                                                    <i class="fa fa-times" style="color: red;padding-left: 1%"></i><input type="text" disabled class="form-control" value="{{$singleStudentAnswer->answer}}" style="width: 30%">
+                                                @endif--}}
+                                            @else
+                                                <br>
+                                                <input type="text" disabled class="form-control" value="" style="width: 30%">
+                                            @endif
+                                        @endif
+                                    @endforeach
+                                @elseif($singleRandomQuestion->qn_type=='document')
+                                    @foreach($retrieveStudentAnswers as $singleStudentAnswer)
+                                        @if($singleRandomQuestion->id==$singleStudentAnswer->qn_id)
+                                            <h3><a target="_blank" href="{{ url('storage/LMS/Quiz/'.$singleStudentAnswer->answer) }}">Answer</a></h3>
+                                        @endif
+                                    @endforeach
+                                    <p>Maximum File Size : {{$singleRandomQuestion->max_file_size}} MB</p>
+                                @endif
+                            </div>
+                            <span style="font-size: 15px;font-weight: bold;">
+                                @if($singleRandomQuestion->marks_obtained<0)
+                                    Marks Deducted : <span style="color: red">{{$singleRandomQuestion->marks_obtained}}</span>
+                                @else
+                                    Marks Secured : <span style="color: green;">{{$singleRandomQuestion->marks_obtained}}</span>
+                                @endif
+                            </span>
+                        </div>
+                    @endif
+                @endif
+            @endforeach
+        @endforeach
+
+
+        <br><br>
+
+    </div>
+@endsection
+
+
+
+@section('custom-script')
+    <script>
+        $(document).ready(function () {
+
+        });
+    </script>
+
+@endsection

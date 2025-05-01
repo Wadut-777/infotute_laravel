@@ -1,0 +1,11 @@
+
+
+.title{
+    text-align: center;
+}
+
+.calendar-container{
+    position: relative;
+    margin: 20px auto;
+    max-width: 500px;
+}

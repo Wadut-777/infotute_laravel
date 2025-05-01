@@ -1,0 +1,1 @@
+{"result":{"text":"cross times divided by plus-or-minus asterisk times ring operator"},"status":"ok"}

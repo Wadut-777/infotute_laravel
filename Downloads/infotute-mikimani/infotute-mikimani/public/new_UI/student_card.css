@@ -1,0 +1,19 @@
+.bg-light-purple{
+    background-color: #d3f8e2;
+}
+.text-light-purple{
+    color: #004b23;
+}
+.text-ellipsis{
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+}
+
+.student-card-button{
+    transition: width 10s; 
+    transition-timing-function: ease-out;
+}
+.panel2{
+    z-index: 9999;
+}

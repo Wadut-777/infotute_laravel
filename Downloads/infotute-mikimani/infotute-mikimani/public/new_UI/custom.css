@@ -1,0 +1,274 @@
+.bg-table-color {
+    background-color: #6c7ae0 !important;
+}
+
+#navshow {
+    position: fixed;
+    top: -70px;
+    width: 100%;
+    transition: top 0.3s;
+    z-index: 99999;
+}
+
+.mega-dropdown {
+    position: static !important;
+}
+
+.mega-dropdown-menu {
+    margin-top: 60px;
+    width: 100%;
+    box-shadow: none;
+    -webkit-box-shadow: none;
+}
+
+.container.dropdown-menu:before, .container.dropdown-menu:after {
+    content: '';
+    position: absolute;
+    bottom: 100%;
+    left: 15px;
+    border: 11px solid transparent;
+    border-bottom-color: #dddddd;
+}
+
+.container.dropdown-menu:after {
+    left: 16px;
+    border: 10px solid transparent;
+    border-bottom-color: #ffffff;
+}
+
+.customvtab .nav li a:hover {
+    color: #1dbfc1 !important;
+}
+
+.customvtab .tab-content .tab-pane .row .col-3 .d-flex .module-link:hover {
+    color: #1dbfc1;
+}
+
+table.dataTable {
+    border-collapse: collapse !important;
+}
+
+a.custom-btn.edit:hover {
+    color: rgb(32, 146, 190);
+}
+
+a.custom-btn.view:hover {
+    color: rgb(101, 153, 34);
+}
+
+a.custom-btn.delete:hover {
+    color: rgb(214, 52, 23);
+}
+
+a.custom-btn.menu:hover {
+    color: rgba(28, 170, 146, 0.945);
+}
+
+a.custom-btn.link:hover {
+    color: rgb(194, 189, 117);
+}
+
+.margin-adjustment {
+    margin-top: 1.2rem;
+}
+
+.custom-flex .custom-col {
+    margin-right: 1rem;
+}
+
+.object-drag {
+    -webkit-transition: none;
+    transition: none;
+    /* width: 410.19px; */
+}
+
+.object-drag-clone {
+    width: 410.19px !important;
+}
+
+.outer-box {
+    min-width: 12rem;
+    min-height: 8rem;
+    border-radius: 5px;
+    padding: 0.5rem;
+}
+
+.inner-box {
+    padding: 0.5rem;
+    border-radius: 5px;
+}
+
+.time-table tbody tr td {
+    width: 14rem !important;
+    height: 9rem;
+}
+
+.time-table-box {
+    width: 30rem;
+    height: 30rem;
+    margin-left: auto;
+    margin-right: auto;
+    overflow: auto;
+}
+
+.teacher-time-table {
+    width: 100%;
+    max-width: 100%;
+}
+
+.teacher-time-table thead tr th span {
+    width: 100%;
+}
+
+.teacher-time-table tbody tr td span {
+    padding-left: 3rem;
+    padding-right: 3rem;
+}
+
+.school-blocks {
+    background: #D1913C;
+    /* fallback for old browsers */
+    background: -webkit-linear-gradient(to right, #FFD194, #D1913C);
+    /* Chrome 10-25, Safari 5.1-6 */
+    background: linear-gradient(to right, #FFD194, #D1913C);
+    /* W3C, IE 10+/ Edge, Firefox 16+, Chrome 26+, Opera 12+, Safari 7+ */
+}
+
+.triangle-down {
+    color: white;
+    width: 0px;
+    height: 0px;
+    border: 25px solid black;
+    border-top-color: #D1913C;
+    border-right-color: transparent;
+    border-bottom-color: transparent;
+    border-left-color: transparent;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.school-blocks i {
+    font-size: 7rem;
+}
+
+.school-blocks-footer{
+    color: #D1913C;
+    position: relative;
+    bottom: 24px;
+}
+
+.block-box {
+    margin-left: 1rem;
+    margin-right: 1rem;
+}
+
+
+/* card */
+.sub-card1{
+    background-image: url("admin_image.jpg");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
+    height: 40%;
+    border-radius: 0.5rem;
+}
+
+.design1{
+    width: 100%;
+    top:0;
+    left: 0;
+    right: 0;
+    height: 8rem;
+    background-color: rgba(0, 152, 240);
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+}
+.design1::after{
+    position: absolute;
+    content: " ";
+    display: block;
+    height: 3rem;
+    left: 0;
+    bottom: -22px;
+    width: 110%;
+    transform: rotate(4deg);
+    background-color: rgba(0, 152, 240);
+}
+
+/* student profile */
+
+.custom-tabs-student{
+    border-radius: 10px;
+    color: #6c757d !important;
+}
+
+.custom-tabs-student ul li a{
+    color: #6c757d !important;
+    border-radius: 10px;
+    margin: 2px;
+}
+
+.custom-tabs-student ul li a.active{
+    color: white !important;
+    background-color: #4361ee;
+}
+
+.custom-content-div{
+   height: 750px;
+   overflow: scroll;
+}
+
+.custom-input{
+    border:none;
+    background-color: none;
+    outline: 0;
+    color: gray !important;
+}
+
+.task-list {
+    list-style: none;
+    position: relative;
+    margin: 0;
+    padding: 30px 0 0;
+  }
+  .task-list:after {
+    content: "";
+    position: absolute;
+    background: #ecedef;
+    height: 100%;
+    width: 2px;
+    top: 0;
+    left: 30px;
+
+    z-index: 1;
+  }
+  .task-list li {
+    margin-bottom: 30px;
+    padding-left: 55px;
+    position: relative;
+  }
+  .task-list li:last-child {
+    margin-bottom: 0;
+  }
+  .task-list li .task-icon {
+    position: absolute;
+    left: 22px;
+    top: 13px;
+    border-radius: 50%;
+    padding: 2px;
+    width: 17px;
+    height: 17px;
+    z-index: 2;
+    -webkit-box-shadow: 0 5px 10px 0 rgba(0, 0, 0, 0.2);
+            box-shadow: 0 5px 10px 0 rgba(0, 0, 0, 0.2);
+  }
+
+  .bg-c-green {
+    background: #1de9b6;
+}
+
+@media (min-width: 1200px) and (max-width: 1400px) {
+    .main-header .app-menu .search-bx{
+        max-width: 145px !important;
+    }
+}

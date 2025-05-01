@@ -1,0 +1,740 @@
+@extends('layouts.master1')
+
+@section('title')
+    Create Hostel
+@endsection
+
+@section('custom-style')
+    {{--<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">--}}
+    <style>
+        .field-name-disabled {
+            border              :   none;
+            padding-left        :   7px;
+            background-color    :   white;
+        }
+        td {
+            cursor              :   pointer;
+        }
+        i{
+            cursor              :   pointer;
+        }
+    </style>
+@endsection
+@section('main-content')
+    <div class="container">
+        <span id="msg" style="color: green">
+            @if(session('hostelFloorStatus'))
+                {{ session('hostelFloorStatus') }}
+            @endif
+        </span>
+        <div class="card">
+            <div class="card-header">
+                <table width="100%" class="table" style="font-size: 15px">
+                    <tr>
+                        <td><span id="hostel">Hostel</span></td>
+                        <td><span id="roomType">Room Type</span></td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card-body">
+                <div id="divHostel" class="row" >
+                    <div class="card height-auto">
+                        <div class="card-header">
+                            <div class="row">
+                                <div class="col-md-6"> All Hostels</div>
+                                <div class="col-md-6" align="right">
+                                    @can('hostel-write')
+                                        @if(!in_array('hostel-write', \Illuminate\Support\Facades\Session::get('block_permissions')))
+                                            <div id="createNewHostel">
+                                                <i class="fa fa-plus" style="font-size: 15px;color: blue"> Create New Hostel</i>
+                                            </div>
+                                        @endif
+                                    @endcan
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table width="100%" class="table table-bordered table-striped table-condensed" id="tblHostel">
+                                    <th>Sl.No</th>
+                                    <th>Name</th>
+                                    <th>Type</th>
+                                    <th>Address</th>
+                                    <th>Floor Management</th>
+                                    <th>Capacity</th>
+                                    <th>Available</th>
+                                    <th>Action</th>
+                                    @php $sl=0; @endphp
+                                    @foreach($retrieveAllHostels as $retrieveSingleHostels)
+                                        @php $sl++; @endphp
+                                        <tr id="hostel{{$retrieveSingleHostels->id}}">
+                                            <td>{{$sl}}</td>
+                                            <td id="hostelName{{$retrieveSingleHostels->id}}">{{$retrieveSingleHostels->hostel_name}}</td>
+                                            <td id="hostelType{{$retrieveSingleHostels->id}}">{{ucwords($retrieveSingleHostels->type)}}</td>
+                                            <td id="hostelAddress{{$retrieveSingleHostels->id}}">{{$retrieveSingleHostels->address}}</td>
+                                            <td>
+                                                <button type="button" class="btn btn-info btn-lg" data-toggle="modal" data-target="#hostelFloorModal{{$retrieveSingleHostels->id}}">
+                                                    @can('hostel-write')
+                                                        @if(!in_array('hostel-write', \Illuminate\Support\Facades\Session::get('block_permissions')))
+                                                            Manage
+                                                        @else
+                                                            View
+                                                        @endif
+                                                    @else
+                                                        View
+                                                    @endcan
+                                                </button>
+
+                                                <!-- Modal -->
+                                                <div class="modal fade" id="hostelFloorModal{{$retrieveSingleHostels->id}}" role="dialog" style="margin-top: 3%">
+                                                    <div class="modal-dialog modal-sm">
+                                                        <!-- Modal content-->
+                                                        <div class="modal-content">
+                                                            <div class="modal-header">
+                                                                <h4 class="modal-title">Manage Hostel Floor</h4>
+                                                                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                                                            </div>
+                                                            <div class="modal-body">
+                                                                @can('hostel-write')
+                                                                    <form action="{{route('save-new-hostel-floor')}}" method="post">
+                                                                        @csrf
+                                                                        Floor Number: <input type="number" name="floor_number" class="form-control" required>
+                                                                        Floor Name: <input type="text" name="floor_name" class="form-control" required>
+                                                                        <input type="hidden" name="hostelId" value="{{$retrieveSingleHostels->id}}">
+                                                                        <div align="right" style="margin-top: 4px">
+                                                                            <button type="submit" class="btn btn-info btn-lg">Save</button>
+                                                                        </div>
+                                                                    </form>
+                                                                @endcan
+                                                                <table width="100%" style="margin-top: 4px">
+                                                                    <th>Floor Number</th>
+                                                                    <th>Floor Name</th>
+                                                                    <th>Action</th>
+                                                                    @foreach($retrieveAllHostelFloors as $retrieveSingleHostelFloors)
+                                                                        @if($retrieveSingleHostelFloors->hostel_id==$retrieveSingleHostels->id)
+                                                                            <tr>
+                                                                                <td>{{$retrieveSingleHostelFloors->floor_number}}</td>
+                                                                                <td>{{$retrieveSingleHostelFloors->floor_name}}</td>
+                                                                                <td>
+                                                                                    @can('hostel-write')
+                                                                                        <i class="fa fa-trash" style="color: red"></i>
+                                                                                    @endcan
+                                                                                </td>
+                                                                            </tr>
+                                                                        @endif
+                                                                    @endforeach
+                                                                </table>
+                                                            </div>
+                                                            <div class="modal-footer">
+                                                                <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                                                            </div>
+                                                        </div>
+
+                                                    </div>
+                                                </div>
+
+
+                                            </td>
+                                            <td>
+                                                @php $totCapacity   =  0; @endphp
+                                                @foreach($hostelRoomCapacity as $singleHostelRoomCapacity)
+                                                    @if($retrieveSingleHostels->id==$singleHostelRoomCapacity->hostel_id)
+                                                        @php $totCapacity   =  $singleHostelRoomCapacity->tot_beds; @endphp
+                                                        {{$singleHostelRoomCapacity->tot_beds}}
+                                                        @php $totCapacity   =  $singleHostelRoomCapacity->tot_beds; @endphp
+                                                    @endif
+                                                @endforeach
+                                            </td>
+                                            <td>
+                                                @php $check =   0; @endphp
+                                                @foreach($hostelRoomAvailable as $singleHostelRoomAvailable)
+                                                    @if($singleHostelRoomAvailable->hostel_id==$retrieveSingleHostels->id)
+                                                        @php $check =   1; @endphp
+                                                        {{$totCapacity - $singleHostelRoomAvailable->totAlloted}}
+                                                    @endif
+                                                @endforeach
+                                                @if($check==0)
+                                                    {{--{{$singleHostelRoomCapacity->tot_beds}}--}}
+                                                    {{$totCapacity}}
+                                                @endif
+                                            </td>
+                                            <td>
+                                                @can('hostel-write')
+                                                    @if(!in_array('hostel-write', \Illuminate\Support\Facades\Session::get('block_permissions')))
+                                                        <i class="fa fa-edit" style="font-size:18px;color:blue" onclick="editHostel({{$retrieveSingleHostels->id}})"></i>
+                                                        <i class="fa fa-trash" style="font-size:18px;color:red" aria-hidden="true" onclick="deleteHostel({{$retrieveSingleHostels->id}})"></i>
+                                                    @endif
+                                                @endcan
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                    <label hidden id="lastSlSession">{{$sl}}</label>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="divNewHostel" class="col-sm-4" hidden>
+                        {{--<span style="font-size: 17px">
+                            <b>Create Hostel</b> <br>
+                        </span>--}}
+                        <div class="card height-auto">
+                            <div class="card-header">
+                                Add New Hostel
+                            </div>
+                            <div class="card-body">
+                        <span style="font-size: 12px;">
+                        <b>Name</b> : <span id="errorHostelName" style="color: red"></span>
+                        <input type="text" class="form-control" id="hostelName">
+                        <b>Type</b> : <span id="errorHostelType" style="color: red"></span>
+                        <select name="" id="hostelType" class="form-control">
+                        <option value="boys">Boys</option>
+                        <option value="girls">Girls</option>
+                        <option value="combine">Combine</option>
+                        </select>
+                        <b>Address</b> : <span id="errorHostelAddress" style="color: red"></span>
+                            <textarea name="" id="hostelAddress" cols="20" rows="5" class="form-control"></textarea>
+                        <b>Description</b> : <span id="errorHostelDescription" style="color: red"></span>
+                            <textarea name="" id="hostelDescription" cols="20" rows="5" class="form-control"></textarea>
+                        <input type="button" value="Create" class="btn btn-primary" id="btnSaveHostel">
+                        <input type="button" value="Close" id="btnNewClose" class="btn btn-default">
+                        </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="divEditHostel" class="col-sm-4" hidden>
+                        <span style="font-size: 17px">
+                        <b>Edit Hostel</b> <br>
+                        </span>
+                                <span style="font-size: 12px;">
+                        <b>Name</b> : <span id="editErrorHostelName" style="color: red"></span>
+                            <input type="text" class="form-control" id="editHostelName">
+                        <b>Type</b> : <span id="editErrorHostelType" style="color: red"></span>
+                            <select name="" id="editHostelType" class="form-control">
+                            <option value="boys">Boys</option>
+                            <option value="girls">Girls</option>
+                            <option value="combine">Combine</option>
+                        </select>
+                        <b>Address</b> : <span id="editErrorHostelAddress" style="color: red"></span>
+                            <textarea name="" id="editHostelAddress" cols="20" rows="5" class="form-control"></textarea>
+                        <b>Description</b> : <span id="editErrorHostelDescription" style="color: red"></span>
+                            <textarea name="" id="editHostelDescription" cols="20" rows="5" class="form-control"></textarea>
+                        <input type="button" value="Update" class="btn btn-primary" id="btnEditHostel">
+                        <input type="button" value="Close" class="btn btn-default" id="btnEditClose">
+                        <input type="hidden" id="editHostelID">
+                        </span>
+                                <br><br><br>
+                    </div>
+
+
+
+                </div>
+                <div id="divRoomType" hidden>
+                    <div id="divNewRoomType" class="col-sm-4" hidden>
+                        <div><b>Create Room Type</b></div>
+                        <div>
+                            <div>
+                                <b>Room Type</b> : <span id="errorRoomTypeName" style="color: red"></span>
+                                <input type="text" class="form-control" id="roomTypeName">
+                            </div>
+                            <div>
+                                <b>Description</b> : <span id="errorRoomTypeDescription" style="color: red"></span>
+                                <textarea name="" id="roomTypeDescription" cols="20" rows="5" class="form-control"></textarea>
+                                <input type="button" value="Create" class="btn btn-primary" id="btnSaveRoomType">
+                                <input type="button" value="Close" id="btnNewRoomTypeClose" class="btn btn-default">
+                            </div>
+                        </div>
+                    </div>
+
+                    {{--<div class="card height-auto">
+                        <div class="card-body">
+
+                        </div>
+                    </div>--}}
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    Hostel Rooms Types
+                                </div>
+                                <div class="col-md-6" align="right">
+                                    @can('hostel-write')
+                                        <b><span id="createNewRoomType" style="font-size: 15px;color: #0000ff"><i class="fa fa-plus">Create New Room Type</i></span></b>
+                                    @endcan
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <table style="width:100%" class="table table-bordered table-striped table-condensed" id="tblRoomType">
+                                <tr>
+                                    <th>Sl.No</th>
+                                    <th>Room Type</th>
+                                    <th>Description</th>
+                                    <th>Actions</th>
+                                </tr>
+                                @php $sl=0; @endphp
+                                @foreach($retrieveAllRoomTypes as $retrieveSingleRoomTypes)
+                                    @php $sl++; @endphp
+                                    <tr id="roomType{{$retrieveSingleRoomTypes->id}}">
+                                        <td>{{$sl}}</td>
+                                        <td>
+                                            @can('hostel-write')
+                                                @if(!in_array('hostel-write', \Illuminate\Support\Facades\Session::get('block_permissions')))
+                                                    <input type="text" value="{{$retrieveSingleRoomTypes->room_type}}" class="field-name-disabled" onblur="updateRoomTypeAndDescription(this,'{{$retrieveSingleRoomTypes->id}}','roomtype')">
+                                                @else
+                                                    <span>{{$retrieveSingleRoomTypes->room_type}}</span>
+                                                @endif
+                                            @else
+                                                <span>{{$retrieveSingleRoomTypes->room_type}}</span>
+                                            @endcan
+                                        </td>
+                                        <td>
+                                            @can('hostel-write')
+                                                @if(!in_array('hostel-write', \Illuminate\Support\Facades\Session::get('block_permissions')))
+                                                    <textarea name="" id="" cols="50" rows="5" class="field-name-disabled"
+                                                              onblur="updateRoomTypeAndDescription(this,'{{$retrieveSingleRoomTypes->id}}','roomtypedescription')">{{$retrieveSingleRoomTypes->description}}</textarea>
+                                                @else
+                                                    <span>{{$retrieveSingleRoomTypes->description}}</span>
+                                                @endif
+                                            @else
+                                                <span>{{$retrieveSingleRoomTypes->description}}</span>
+                                            @endcan
+                                        </td>
+                                        <td>
+                                            @can('hostel-write')
+                                                @if(!in_array('hostel-write', \Illuminate\Support\Facades\Session::get('block_permissions')))
+                                                    <i class="fa fa-trash" style="font-size:18px;color:red" aria-hidden="true" onclick="deleteRoomType({{$retrieveSingleRoomTypes->id}})"></i>
+                                                @endif
+                                            @endcan
+                                        </td>
+                                    </tr>
+                                @endforeach
+                                <label hidden id="lastSlRoomType">{{$sl}}</label>
+                            </table>
+                        </div>
+                    </div>
+
+
+                </div>
+            </div>
+        </div>
+    </div>
+@endsection
+
+@section('custom-script')
+    <script>
+
+        function updateRoomTypeAndDescription(values,rtID,type) {
+            var roomTypeId  =   rtID;
+            var value       =   null;
+            if(type=="roomtype"){
+                value   =   $(values).val();
+            }
+            else if(type=="roomtypedescription"){
+                value   =   $(values).val();
+            }
+            $.ajax({
+                method      :   "PATCH",
+                url         :   "{{route('update-roomtype')}}",
+                dataType    :   "json",
+                data: {
+                    roomTypeId   :   roomTypeId,
+                    type         :   type,
+                    value        :   value,
+                    "_token"     :   "{{ csrf_token() }}",
+                },
+                beforeSend: function () {
+                    console.log("beforeSend");
+                },
+                success: function (response) {
+                    if(response.status=="success"){
+                        console.log('success');
+                    }
+                    else if(response.status=="fail"){
+                        console.log("fail");
+                    }
+
+                },
+                error: function () {
+                }
+            })
+
+        }
+
+        function editHostel(hId) {
+            $('#divEditHostel').prop('hidden',false);
+            $('#divNewHostel').prop('hidden',true);
+            $('#createNewHostel').prop('hidden',true);
+            console.log(hId);
+            var hostelId    =   hId;
+            $.ajax({
+                method      :   "get",
+                url         :   "{{route('edit-hostel')}}",
+                dataType    :   "json",
+                data: {
+                    hostelId   :   hostelId,
+                    "_token"   :   "{{ csrf_token() }}",
+                },
+                beforeSend: function () {
+                    console.log("beforeSend");
+                },
+                success: function (response) {
+                    if(response.status=="success"){
+                        $('#editHostelName').val(response.hostelName);
+                        $("#editHostelType").val(response.hostelType);
+                        $('#editHostelAddress').val(response.hostelAddress);
+                        $('#editHostelDescription').val(response.hostelDescription);
+                        $('#editHostelID').val(hostelId);
+
+                    }
+                    else if(response.status=="fail"){
+                        console.log("fail");
+                    }
+                },
+                error: function () {
+                }
+            })
+        }
+
+        function deleteHostel(hId) {
+            var c   =   confirm("Do You want to delete this Hostel ? ");
+            if (c==true){
+                console.log(hId);
+                var hostelId    =   hId;
+                $.ajax({
+                    method      :   "Delete",
+                    url         :   "{{route('delete-hostel')}}",
+                    dataType    :   "json",
+                    data: {
+                        hostelId   :   hostelId,
+                        "_token"   :   "{{ csrf_token() }}",
+                    },
+                    beforeSend: function () {
+                        console.log("beforeSend");
+                    },
+                    success: function (response) {
+                        if(response.status=="success"){
+                            console.log("Hostel Deleted");
+                            $('#hostel'+hostelId).remove();
+                            $("#msg").html("");
+                            $("#msg").fadeIn();
+                            $("#msg").html("Deleted").css('color','red');
+                            $("#msg").fadeOut(4000);
+                        }
+                        else if(response.status=="fail"){
+                            console.log("fail");
+                        }
+
+                    },
+                    error: function () {
+                    }
+                })
+            }
+        }
+
+        function deleteRoomType(rtId) {
+            var c   =   confirm("Do You want to delete this Room Type ? ");
+            if (c==true){
+                console.log(rtId);
+                var roomTypeId    =   rtId;
+                $.ajax({
+                    method      :   "Delete",
+                    url         :   "{{route('delete-roomtype')}}",
+                    dataType    :   "json",
+                    data: {
+                        roomTypeId   :   roomTypeId,
+                        "_token"     :   "{{ csrf_token() }}",
+                    },
+                    beforeSend: function () {
+                        console.log("beforeSend");
+                    },
+                    success: function (response) {
+                        if(response.status=="success"){
+                            console.log("Room Type Deleted");
+                            $('#roomType'+roomTypeId).remove();
+                            $("#msg").html("");
+                            $("#msg").fadeIn();
+                            $("#msg").html("Deleted").css('color','red');
+                            $("#msg").fadeOut(4000);
+                        }
+                        else if(response.status=="fail"){
+                            console.log("fail");
+                        }
+
+                    },
+                    error: function () {
+                    }
+                })
+            }
+        }
+
+        $(document).ready(function () {
+            $('#createNewHostel').click(function () {
+                $('#divNewHostel').prop('hidden',false);
+                $('#createNewHostel').prop('hidden',true);
+                $('#divEditHostel').prop('hidden',true);
+            });
+
+            $('#createNewRoomType').click(function () {
+                $('#divNewRoomType').prop('hidden',false);
+                $('#createNewRoomType').prop('hidden',true);
+            });
+
+            $('#btnNewClose').click(function () {
+                $('#divNewHostel').prop('hidden',true);
+                $('#createNewHostel').prop('hidden',false);
+            });
+
+            $('#btnNewRoomTypeClose').click(function () {
+                $('#divNewRoomType').prop('hidden',true);
+                $('#createNewRoomType').prop('hidden',false);
+            });
+
+            $('#btnEditClose').click(function () {
+                $('#divEditHostel').prop('hidden',true);
+                $('#createNewHostel').prop('hidden',false);
+            });
+
+            $('#btnEditHostel').click(function () {
+                var error               =   0;
+                var hostelName          =   $('#editHostelName').val();
+                var hostelType          =   $('#editHostelType').val();
+                var hostelAddress       =   $('#editHostelAddress').val();
+                var hostelDescription   =   $('#editHostelDescription').val();
+                if(hostelName==""){
+                    $('#editErrorHostelName').fadeIn();
+                    $('#editErrorHostelName').html("Hostel Name can't be null");
+                    $('#editErrorHostelName').fadeOut(5000);
+                    console.log("Hostel Name can't be null");
+                    error   =   1;
+                }
+                if(hostelType==""){
+                    $('#editErrorHostelType').fadeIn();
+                    $('#editErrorHostelType').html("Hostel Type can't be null");
+                    $('#editErrorHostelType').fadeOut(5000);
+                    console.log("Hostel Type can't be null");
+                    error   =   1;
+                }
+                if(hostelAddress==""){
+                    $('#editErrorHostelAddress').fadeIn();
+                    $('#editErrorHostelAddress').html("Hostel Address can't be null");
+                    $('#editErrorHostelAddress').fadeOut(5000);
+                    console.log("Hostel Address can't be null");
+                    error   =   1;
+                }
+                if(hostelDescription==""){
+                    $('#editErrorHostelDescription').fadeIn();
+                    $('#editErrorHostelDescription').html("Hostel Description can't be null");
+                    $('#editErrorHostelDescription').fadeOut(5000);
+                    console.log("Hostel Description can't be null");
+                    error   =   1;
+                }
+                if(error==0){
+                    console.log("good");
+                    var url             =   "{{route('update-hostel')}}";
+                    var editHostelID    =   $('#editHostelID').val();
+                    $.post(url, {
+                        hostelName          :   hostelName,
+                        hostelType          :   hostelType,
+                        hostelAddress       :   hostelAddress,
+                        hostelDescription   :   hostelDescription,
+                        editHostelID        :   editHostelID,
+                        _token              :   "{{csrf_token()}}"
+                    },function (data) {
+                        if (data.status === "success") {
+                            $('#msg').fadeIn();
+                            $('#msg').html("Hostel details updated successfully");
+                            $('#msg').fadeOut(5000);
+
+                            $('#hostelName'+editHostelID).html(hostelName);
+                            $('#hostelType'+editHostelID).html(hostelType);
+                            $('#hostelAddress'+editHostelID).html(hostelAddress);
+                        }
+                        if (data.status === "fail") {
+
+                        }
+                    })
+
+                }
+            });
+
+            $("input[name^='hostelFloor']").keypress(function (e) {
+                //if the letter is not digit then display error and don't type anything
+                if (e.which != 8 && e.which !=	46 && e.which != 0 && (e.which < 48 || e.which > 57)) {
+                    //display error message
+                    //$("#errorHostelFloor").html("Digits Only").show().fadeOut("slow");
+                    return false;
+                }
+            });
+
+            $('#btnSaveHostel').click(function () {
+                var error               =   0;
+                var hostelName          =   $('#hostelName').val();
+                var hostelType          =   $('#hostelType').val();
+                var hostelFloor         =   $('#hostelFloor').val();
+                var hostelAddress       =   $('#hostelAddress').val();
+                var hostelDescription   =   $('#hostelDescription').val();
+                if(hostelName==""){
+                    $('#errorHostelName').fadeIn();
+                    $('#errorHostelName').html("Hostel Name can't be null");
+                    $('#errorHostelName').fadeOut(5000);
+                    console.log("Hostel Name can't be null");
+                    error   =   1;
+                }
+                if(hostelType==""){
+                    $('#errorHostelType').fadeIn();
+                    $('#errorHostelType').html("Hostel Type can't be null");
+                    $('#errorHostelType').fadeOut(5000);
+                    console.log("Hostel Type can't be null");
+                    error   =   1;
+                }
+                if(hostelFloor==""){
+                    $('#errorHostelFloor').fadeIn();
+                    $('#errorHostelFloor').html("Hostel Floor can't be null");
+                    $('#errorHostelFloor').fadeOut(5000);
+                    console.log("Hostel Floor can't be null");
+                    error   =   1;
+                }
+                if(hostelAddress==""){
+                    $('#errorHostelAddress').fadeIn();
+                    $('#errorHostelAddress').html("Hostel Address can't be null");
+                    $('#errorHostelAddress').fadeOut(5000);
+                    console.log("Hostel Address can't be null");
+                    error   =   1;
+                }
+                if(hostelDescription==""){
+                    $('#errorHostelDescription').fadeIn();
+                    $('#errorHostelDescription').html("Hostel Description can't be null");
+                    $('#errorHostelDescription').fadeOut(5000);
+                    console.log("Hostel Description can't be null");
+                    error   =   1;
+                }
+                if(error==0){
+                    console.log("good");
+                    var url      =  "{{route('save-hostel')}}";
+                    var lastSl   =  parseInt($('#lastSlSession').text())    +   1;
+                    $.post(url, {
+                            hostelName          :   hostelName,
+                            hostelType          :   hostelType,
+                            hostelFloor         :   hostelFloor,
+                            hostelAddress       :   hostelAddress,
+                            hostelDescription   :   hostelDescription,
+                            _token              :   "{{csrf_token()}}"},
+                        function (data) {
+                            if (data.status === "success") {
+                                $("#dName").val('');
+                                $("#msg").html("Hostel Created Successfully").css('color','green');
+                                $("#msg").fadeOut(4000);
+                                $('#lastSlSession').html(lastSl);
+
+                                $("#tblHostel").append(
+                                    '<tr id="hostel'+data.hostelId+'">'+
+                                    '<td>'+lastSl+'</td>'+
+                                    '<td>'+hostelName+'</td>'+
+                                    '<td>'+hostelType+'</td>'+
+                                    '<td>'+hostelAddress+'</td>'+
+                                    '<td>'+hostelFloor+'</td>'+
+                                    '<td>0</td>'+
+                                    '<td>0</td>'+
+                                    '<td>'+
+                                    '<i class="fa fa-edit" style="font-size:18px;color:blue"></i>'+
+                                    '<i class="fa fa-trash" style="font-size:18px;color:red" aria-hidden="true" onclick="deleteHostel('+data.hostelId+')"></i>'+
+                                    '</td>'+
+                                    '</tr>'
+                                );
+                                $('#hostelName').val("");
+                                $('#hostelAddress').val("");
+                                $('#hostelDescription').val("");
+                            }
+                            if (data.status === "fail") {
+
+                            }
+                        })
+                }
+
+            });
+
+            $('#btnSaveRoomType').click(function () {
+                var error                   =   0;
+                var roomType                =   $('#roomTypeName').val();
+                var roomTypeDescription     =   $('#roomTypeDescription').val();
+                if(roomType==""){
+                    $('#errorRoomTypeName').fadeIn();
+                    $('#errorRoomTypeName').html("Room Type can't be null");
+                    $('#errorRoomTypeName').fadeOut(5000);
+                    console.log("Room Type can't be null");
+                    error   =   1;
+                }
+                if(roomTypeDescription==""){
+                    $('#errorRoomTypeDescription').fadeIn();
+                    $('#errorRoomTypeDescription').html("Room Type Description can't be null");
+                    $('#errorRoomTypeDescription').fadeOut(5000);
+                    console.log("Room Type Description can't be null");
+                    error   =   1;
+                }
+                if(error==0){
+                    console.log("good");
+                    var url         =   "{{route('save-roomtype')}}";
+                    var lastSl      =   parseInt($('#lastSlRoomType').text())+1;
+                    $.post(url, {
+                            roomType                :   roomType,
+                            roomTypeDescription     :   roomTypeDescription,
+                            _token                  :   "{{csrf_token()}}"},
+                        function (data) {
+                            if (data.status === "success") {
+                                $("#dName").val('');
+                                $("#msg").html("Room Type Saved Successfully").css('color','green');
+                                $("#msg").fadeOut(4000);
+                                $('#lastSlRoomType').html(lastSl);
+
+                                $("#tblRoomType").append(
+                                    '<tr id="roomType'+data.roomTypeId+'">'+
+                                    '<td>'+lastSl+'</td>'+
+                                    '<td>'+
+                                    '<input type="text" value="'+roomType+'" class="field-name-disabled"' +
+                                    'onblur="updateRoomTypeAndDescription(this,'+data.roomTypeId+',"/roomtype"/)">'+
+                                    '</td>'+
+                                    '<td>'+
+                                    '<textarea name="" id="" cols="200" rows="5" class="field-name-disabled"' +
+                                    'onblur="updateRoomTypeAndDescription(this,'+data.roomTypeId+',"/roomtypedescription/")">'+roomTypeDescription+'</textarea>'+
+                                    '</td>'+
+                                    '<td>'+
+                                    '<i class="fa fa-trash" style="font-size:18px;color:red" aria-hidden="true" onclick="deleteRoomType('+data.roomTypeId+')"></i>'+
+                                    '</td>'+
+                                    '</tr>'
+                                );
+                                $('#roomTypeName').val("");
+                                $('#roomTypeDescription').val("");
+                            }
+                            if (data.status === "fail") {
+
+                            }
+                        })
+                }
+            });
+
+            /*$('#hostel').click(function () {
+
+            });*/
+
+            $('#hostel').click(function () {
+                $("#divHostel").prop('hidden',false);
+                $("#divRoomType").prop('hidden',true);
+                $('#divNewHostel').prop('hidden',true);
+                $('#createNewHostel').prop('hidden',false);
+                $('#divEditHostel').prop('hidden',true);
+                $('#createNewHostel').prop('hidden',false);
+            });
+
+            $('#roomType').click(function () {
+                $("#divRoomType").prop('hidden',false);
+                $("#divHostel").prop('hidden',true);
+                $('#divNewRoomType').prop('hidden',true);
+                $('#createNewRoomType').prop('hidden',false);
+            });
+        });
+
+    </script>
+@endsection

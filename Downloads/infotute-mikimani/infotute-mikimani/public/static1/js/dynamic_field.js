@@ -1,0 +1,2690 @@
+var countId = 100;
+
+var tTextId;
+var tSelectId;
+var tTextareaId;
+var tCheckboxId;
+var tRadioId;
+var tFileId;
+
+var rTextId;
+var rPasswordId;
+var rNumberId;
+var rDateId;
+var rSelectId;
+
+var vRequired;
+var vOptional;
+
+$(function () {
+    $('.dyGroupStatus').change(function () {
+        console.log($(this).data('group-id'));
+        let groupId =   $(this).data('group-id');
+        let checked =   false;
+        if($(this). is(":checked")){
+            checked =   true;
+        }
+        else{
+            checked =   false;
+        }
+        $.ajax({
+            method      : "PATCH",
+            url         : "{{route('update-dynamic-group-status')}}",
+            dataType    : "json",
+            data: {
+                group_id    :   groupId,
+                checked     :   checked,
+                "_token"    :   "{{ csrf_token() }}",
+            },
+            beforeSend: function () {
+                console.log("beforeSend");
+            },
+            success: function (response) {
+                if (response.status=="success"){
+
+                }
+                else if(response.status=="error"){
+
+                }
+                else{}
+            },
+            error: function () {
+
+            }
+        })
+    });
+
+    $('.dyFieldStatus').change(function () {
+        console.log($(this).data('field-id'));
+        let fieldId =   $(this).data('field-id');
+        let checked =   false;
+        if($(this). is(":checked")){
+            checked =   true;
+        }
+        else{
+            checked =   false;
+        }
+        $.ajax({
+            method      : "PATCH",
+            url         : "{{route('update-dynamic-field-status')}}",
+            dataType    : "json",
+            data: {
+                field_id    :   fieldId,
+                checked     :   checked,
+                "_token"    :   "{{ csrf_token() }}",
+            },
+            beforeSend: function () {
+                console.log("beforeSend");
+            },
+            success: function (response) {
+                if (response.status=="success"){
+
+                }
+                else if(response.status=="error"){
+
+                }
+                else{}
+            },
+            error: function () {
+
+            }
+        })
+    });
+
+
+
+});
+
+function updateFieldsPerRow(that) {
+    console.log($(that).val());
+    let groupId = $(that).data('group-id');
+    let fields = $(that).val();
+    if (fields > 0 && fields <= 4) {
+        $.ajax({
+            method      : "PATCH",
+            url         : "{{route('update-dynamic-group-fieldspergroup')}}",
+            dataType    : "json",
+            data        : {
+                group_id    : groupId,
+                fields      : fields,
+                "_token"    : "{{ csrf_token() }}",
+            },
+            beforeSend: function () {
+                console.log("beforeSend");
+            },
+            success: function (response) {
+                if (response.status == "success") {
+
+                } else if (response.status == "error") {
+
+                } else {
+                }
+            },
+            error: function () {
+
+            }
+        })
+    }
+    else{
+        alert('must be 1/2/3/4');
+    }
+
+}
+
+@foreach($fieldType as $xx)
+@if($xx->field_type == "text")
+tTextId = {{$xx->id}}
+@elseif($xx->field_type == "select")
+tSelectId = {{$xx->id}}
+@elseif($xx->field_type == "textarea")
+tTextareaId = {{$xx->id}}
+@elseif($xx->field_type == "checkbox")
+tCheckboxId = {{$xx->id}}
+@elseif($xx->field_type == "radio")
+tRadioId = {{$xx->id}}
+@elseif($xx->field_type == "file")
+tFileId = {{$xx->id}}
+@endif
+@endforeach
+
+@foreach($fieldRule as $xx)
+@if($xx->rule_type == "text")
+rTextId = {{$xx->id}}
+@elseif($xx->rule_type=="password")
+rPasswordId = {{$xx->id}}
+@elseif($xx->rule_type == "number")
+rNumberId = {{$xx->id}}
+@elseif($xx->rule_type == "date")
+rDateId = {{$xx->id}}
+@elseif($xx->rule_type == "select")
+rSelectId = {{$xx->id}}
+@endif
+@endforeach
+
+@foreach($fieldValidation as $xx)
+@if($xx->validator_name == "required")
+vRequired = {{$xx->id}}
+@elseif($xx->validator_name == "optional")
+vOptional = {{$xx->id}}
+@endif
+@endforeach
+
+function groupNameOnClickFunction(that) {
+    if($(that).val()=="New Group"){
+        $(that).val('');
+    }
+    $(that).addClass('group-name-disabled');
+}
+
+function groupNameOnBlurFunction(xx) {
+    var inputValue = $(xx).val();
+    if(inputValue!==""){
+        var groupId = $(xx).data('group-id')
+        console.log()
+        $(xx).addClass('group-name-disabled')
+        var url1     =   '{{route('dynamic-group-name-change',":id")}}';
+        url1     =   url1.replace(':id', groupId);
+        $.ajax({
+            method: "PUT",
+            url: url1,
+            dataType: "json",
+            data: {
+                group_name: inputValue,
+                "_token": "{{ csrf_token() }}",
+            },
+            beforeSend: function () {
+                console.log("beforeSend");
+            },
+            success: function (response) {
+                console.log("group name updated successfully");
+                console.log(response);
+
+            },
+            error: function () {
+
+            }
+        })
+    }
+    else{
+        alert('cant be blank');
+    }
+}
+
+function labelNameOnInputFunction(that, lid) {
+    console.log($(that).val())
+    if($(that).val()=="New field"){
+        $(that).val('');
+    }
+    //$('#'+lid).text($(that).val())
+}
+
+function labelNameOnBlurFunction(that, fid) {
+    var inputValue = $(that).val();
+    if(inputValue!=="") {
+        var fId = $(that).data('field-id')
+        console.log(inputValue)
+        console.log(fid)
+        $(that).addClass('label-name-disabled')
+        var url1 = '{{route('dynamic-label-name-change',":id")}}';
+        url1 = url1.replace(':id', fid);
+        $.ajax({
+            method: "PUT",
+            url: url1,
+            dataType: "json",
+            data: {
+                label_name: inputValue,
+                "_token": "{{ csrf_token() }}",
+            },
+            beforeSend: function () {
+                console.log("before")
+            },
+            success: function (response) {
+                console.log("label name updated successfully");
+
+                $("#label-field" + fid).html(inputValue);
+                $("#label" + fid).html("");
+                $("#label" + fid).fadeIn();
+                $("#label" + fid).html("Label name updated successfully");
+                $("#label" + fid).fadeOut(3000);
+                console.log(response);
+
+            },
+            error: function () {
+                console.log("error")
+            }
+        })
+    }
+    else{
+        alert('cant be blank');
+    }
+}
+
+function getFieldValidationValue(dfid, xx) {
+    console.log(dfid + " ----- " + xx)
+    $.ajax({
+        method: "PUT",
+        url: "{{route('dynamic-validation-type-change')}}",
+        dataType: "json",
+        data: {
+            validation_type: xx,
+            dField: dfid,
+            "_token": "{{ csrf_token() }}",
+        },
+        beforeSend: function () {
+            console.log("before");
+        },
+        success: function (response) {
+            console.log("Field validation updated successfully");
+
+            if (xx == 1) {
+                $("#label-star" + dfid).html("★");
+            }
+            else {
+                $("#label-star" + dfid).html("");
+            }
+
+
+            $("#label" + dfid).html("");
+            $("#label" + dfid).fadeIn();
+            $("#label" + dfid).html("Field validation updated successfully");
+            $("#label" + dfid).fadeOut(3000);
+
+            /*$('#' + xx).find('.enable-radio').prop('hidden', true)
+        $('#' + xx).find('.enable-option').prop('hidden', false)*/
+        },
+        error: function () {
+            console.log("error");
+        }
+    })
+
+}
+
+function getFieldRuleValue(dfid, xx) {
+    console.log(xx);
+    console.log(dfid);
+    $.ajax({
+        method: "PUT",
+        url: "{{route('dynamic-rule-type-change')}}",
+        dataType: "json",
+        data: {
+            rule_type: xx,
+            dField: dfid,
+            "_token": "{{ csrf_token() }}",
+        },
+        beforeSend: function () {
+            console.log("before");
+        },
+        success: function (response) {
+            console.log("Field rule updated successfully");
+
+
+            $("#label" + dfid).html("");
+            $("#label" + dfid).fadeIn();
+            $("#label" + dfid).html("Field rule updated successfully");
+            $("#label" + dfid).fadeOut(3000);
+
+            $('#' + xx).find('.enable-radio').prop('hidden', true)
+            $('#' + xx).find('.enable-option').prop('hidden', false)
+        },
+        error: function () {
+            console.log("error");
+        }
+    })
+}
+
+function mapToStudent(val, dfID, divId) {
+    var tempVal = $(val).val().split('_')[1];
+    var sDFid = $(val).val().split('_')[0];
+    var tempFId = $(val).data('field-id');
+    //var dfid = xx;
+    if(sDFid!=0){
+        console.log(sDFid + " ----- " + dfID )
+        console.log(tempVal);
+
+        $.ajax({
+            method: "PUT",
+            url: "{{route('map-to-student')}}",
+            dataType: "json",
+            data: {
+                studentDF: sDFid,
+                preAdmissionDF:dfID,
+                "_token": "{{ csrf_token() }}",
+            },
+            beforeSend: function () {
+                console.log("before map");
+            },
+            success: function (response) {
+                if(response.status=="success"){
+                    console.log("success in map");
+                    $('#mapNotDone'+dfID).hide();
+                    $('.SIS'+sDFid).remove();
+                    $('#studentDF'+dfID).html(tempVal);
+
+                    $("#label" + dfID).html("Successfully Mapped");
+                    $("#label" + dfID).fadeIn();
+                    $("#label" + dfID).fadeOut(3000);
+                }
+                else if(response.status=="error"){
+                    $("#label" + dfID).html(response.message);
+                    $("#label" + dfID).fadeIn();
+                    $("#label" + dfID).fadeOut(3000);
+                }
+
+
+                //$(".SIS"+sDFid).empty();
+            },
+            error: function () {
+                console.log(error);
+            }
+        })
+    }
+
+}
+
+function createOption(that, dfId) {
+    var Options = $(that).val();
+
+    Options = Options.split(",");
+
+    var fid = $(that).data('field-id')
+    for (option in Options) {
+        console.log(Options[option])
+    }
+    //console.log(inputValue[1])
+    console.log(dfId)
+    $(that).addClass('label-name-disabled');
+    var url     =   '{{ route("dynamic-options", ":id")}}';
+    url     =   url.replace(':id', dfId);
+    $.ajax({
+        method      : "PUT",
+        url         : url,
+        dataType    : "json",
+        data: {
+            option_names  :  Options,
+            "_token"      :  "{{ csrf_token() }}",
+        },
+        beforeSend: function () {
+            console.log("before")
+        },
+        success: function (response) {
+            console.log("Options Updated Successfully");
+
+
+            $("#label" + dfId).html("");
+            $("#label" + dfId).fadeIn();
+            $("#label" + dfId).html("Options Updated Successfully");
+            $("#label" + dfId).fadeOut(3000);
+
+            console.log(response);
+
+        },
+        error: function () {
+            console.log("error")
+        }
+    })
+
+
+    // $('#'+id).find('.option-panel').append('<input type="text" class="form-control" placeholder="Option name">')
+}
+
+$("#sortGroup").sortable({
+    opacity: 0.5,
+    update: function (event, ui) {
+        var pos = $(this).sortable('toArray').toString();
+        console.log(pos);
+        saveNewGroupPositions(pos);
+    }
+});
+
+function saveNewGroupPositions(pos) {
+
+    $.ajax({
+        url         : '{{route('sort-dynamic-groups1')}}',
+        method      : 'POST',
+        dataType    : "json",
+        data        : {
+            pos        : pos,
+            "_token"   : "{{ csrf_token() }}"
+        },
+        beforeSend: function () {
+            console.log("Before Send")
+
+        },
+        success: function (response) {
+            console.log("Success");
+            //console.log(response);
+        },
+        error: function () {
+            console.log('error in Sorting Groups')
+            /*$('#groupPanel' + countId).slideDown(300);
+            setTimeout("$('#groupPanel'+countId).slideUp(300)", 2000);*/
+        }
+    });
+}
+
+var flag = true;
+
+$(".sort-field").sortable({
+    opacity: 0.5,
+
+    update: function (event, ui) {
+        console.log("in update sortable");
+        if (flag == true) {
+            $(this).children().each(function (index) {
+                if (index == 0) {
+                } else {
+                    if ($(this).attr('data-position') != (index)) {
+                        $(this).attr('data-position', (index)).addClass('updated');
+                    }
+                }
+            });
+            saveNewFieldPositions();
+            flag=false
+        }
+    },
+
+    receive: function (event, ui) {
+        console.log("in received sortable");
+        if (flag == false) {
+            $(this).children().each(function (index) {
+                if (index == 0) {
+                } else {
+                    if ($(this).attr('data-position') != (index)) {
+                        $(this).attr('data-position', (index)).addClass('updated');
+                    }
+                }
+            });
+        }
+    }
+});
+
+function saveNewFieldPositions() {
+    var positions = [];
+    $('.updated').each(function () {
+        positions.push([$(this).attr('data-index'), $(this).attr('data-position')]);
+        $(this).removeClass('updated');
+    });
+    $.ajax({
+        url     : '{{route('sort-dynamic-fields1')}}',
+        method  : 'POST',
+        dataType: "json",
+        data: {
+            update      :  1,
+            positions   :  positions,
+            "_token"    :  "{{ csrf_token() }}"
+        },
+        beforeSend: function () {
+            console.log("Before Send to sort")
+        },
+        success: function (response) {
+            console.log("Success after sort");
+            flag=true
+        },
+        error: function () {
+            console.log('error in Sorting')
+
+            $('#groupPanel' + countId).slideDown(300)
+            setTimeout("$('#groupPanel'+countId).slideUp(300)", 2000);
+        }
+    });
+}
+
+$(".sort-field").disableSelection();
+
+$(".draggableFields").draggable({
+    connectToSortable   : ".sort-field",
+    helper              : 'clone',
+    revert              : "invalid",
+    start: function (event, ui) {
+        console.log("start drag draggable field")
+        flag=false;
+    },
+    stop: function (event, ui) {
+        console.log("stop drag draggable field")
+        flag=false;
+    }
+
+});
+
+var qq = 0;
+
+$(".sort-field").droppable({
+    tolerance: 'intersect',
+    drop: function (ev, ui) {
+
+        var txt = $(ui.draggable).find('span').text();
+        var dg = $(this).find('.mygpid').val();
+        qq++
+        if (txt == 'Text field') {
+            //var tgpid = $(this).find('.mygpid').val();
+            //console.log(tgpid+"  Dsddsfsdfs")
+            if (qq == 1) {
+                $.ajax({
+                    method: "POST",
+                    url: "{{route('save-new-dynamic-field')}}",
+                    dataType: "json",
+                    data: {
+                        label_name      :   "New field",
+                        dynamic_group   :   dg,
+                        field_rule      :   rTextId,
+                        field_type      :   tTextId,
+                        field_validation:   vRequired,
+                        "_token": "{{ csrf_token() }}"
+                    },
+                    beforeSend: function () {
+                        console.log("Before Send")
+                    },
+                    success: function (response) {
+                        console.log(response.fid)
+                        console.log('dynamic text box created')
+
+                        $(ui.draggable).attr('id', 'fieldPanel' + countId);
+                        $(ui.draggable).attr('data-index', +response.fid);
+                        $(ui.draggable).attr('style', 'width:100%;height:auto');
+                        $(ui.draggable).attr('class', 'panel panel-default mb-4');
+                        $(ui.draggable).html(
+                            '<div class="panel-heading1">'+
+                            '<div class="expanel-heading clearfix align-items-center" style="background-color: #E3F2FD">'+
+                            '<span style="color: #6b6f80">'+
+                            '<label id="label-field' + response.fid + '">' + response.label_name + '</label>'+
+                            '<sup><label id="label-star' + response.fid + '" style="color:#FF0000">*</label></sup>'+
+                            '</span>'+
+                            '<label id="label' + response.fid + '" style="color:#00008B"></label>'+
+                            '<div class="float-right">'+
+                            '<label class="custom-switch">'+
+                            '<span class="custom-switch-description"></span> &nbsp;'+
+                            '<input type="checkbox" name="custom-switch-checkbox" checked class="custom-switch-input dyFieldStatus" data-field-id="'+response.fid+'">'+
+                            '<span class="custom-switch-indicator"></span>'+
+                            '</label>   &nbsp;'+
+                            '<button class="btn btn-sm btn-primary" type="button"><i class="fa fa-trash-o" onclick=ajaxDeleteField("fieldPanel' + countId + '",' + response.fid + ')></i></button>'+
+                            '<button class="btn btn-sm btn-primary" type="button" data-toggle="collapse" data-target="#field' + countId + '" aria-expanded="false" aria-controls="newcollapse01"><i class="fa fa-bars"></i></button>'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '<div id="field' + countId + '" class="panel-collapse collapse" role="tabpanel" aria-expanded="false">'+
+                            '<div class="panel-body">'+
+                            '<div class="row">'+
+                            '<div class="col-sm-6 col-md-6">'+
+                            '<div class="form-group">'+
+                            '<label class="form-label">Label name</label>'+
+                            '<input type="text" data-field-id="'+ response.fid +'" onclick=labelNameOnInputFunction(this,label'+ response.fid +') onblur="labelNameOnBlurFunction(this,' + response.fid + ')" value="' + response.label_name + '" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" placeholder="Label name">'+
+                            '</div>'+
+                            '</div>'+
+                            '<div class="col-sm-6 col-md-6">'+
+                            '<div class="form-group">'+
+                            '<label class="form-label">Field Type</label>'+
+                            '<select class="form-control custom-select select2-show-search" style="width: 400px;border: 1px solid #ced4da" data-field-id="' + response.fid + '" onchange=getFieldTypeValue(this,"' + response.fid + '","' + countId + '")>'+
+                            '@foreach($fieldType as $ft)'+
+                            '<option value="{{ $ft->id }}_{{ $ft->field_type}}" @if($ft->field_type == "text") selected  @endif>{{ $ft->field_type }}</option>'+
+                            '@endforeach'+
+                            '</select>'+
+                            '</div>'+
+                            '</div>'+
+                            '<div class="col-sm-6 col-md-6">'+
+                            '<div class="form-group">'+
+                            '<label class="form-label">Validation</label>'+
+                            '<div class="form-group"  style="border: 1px solid #6b6f802e;border-radius: 4px; padding:4px;">'+
+                            '<div class="custom-controls-stacked">'+
+                            '@foreach($fieldValidation as $fv)'+
+                            '<label class="custom-control custom-radio">'+
+                            '<input @if($fv->validator_name == "required") checked @endif type="radio" id="selectValidatorName{{ $fv->id }}' + response.fid + '" name="select_validator_name' + response.fid + '" onchange="getFieldValidationValue(' + response.fid + ',{{$fv->id}})" value="{{ $fv->id }}" class="custom-control-input">'+
+                            '<span class="custom-control-label" for="selectValidatorName{{ $fv->id }}' + response.fid + '">{{ $fv->validator_name }}</span>'+
+                            '</label>'+
+                            '@endforeach'+
+                            '</div>'+
+                            '</div>'+
+                            '<div id="mapDone'+response.fid +'">'+
+                            '<span>Map to SIS : </span> <span id="studentDF'+response.fid +'"></span>'+
+                            '</div>'+
+                            '<div id="mapNotDone'+response.fid +'">'+
+                            '<select class="form-control custom-select select2-show-search" data-field-id="'+response.fid +'" style="width: 403px;border: 1px solid #ced4da" onchange=mapToStudent(this,"'+response.fid +'","'+response.fid +'")>'+
+                            '<option value="0">--Select--</option>'+
+                            '@foreach($studentDynamicField as $sdf)'+
+                            '<option class="SIS{{$sdf->id}}" value="{{ $sdf-> id }}_{{ $sdf->label_name}}">{{ $sdf->label_name }}</option>'+
+                            '@endforeach'+
+                            '</select>'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '<div class="col-sm-6 col-md-6">'+
+                            '<div class="form-group enable-radio">'+
+                            '<label class="form-label">Rules</label>'+
+                            '<div class="form-group " style="border: 1px solid #6b6f802e;border-radius: 4px; padding:4px;">'+
+                            '<div class="custom-controls-stacked">'+
+                            '@foreach($fieldRule as $fr)'+
+                            '<label class="custom-control custom-radio">'+
+                            '<input type="radio" id="selectRuleType{{ $fr->id }}' + response.fid + '" onchange="getFieldRuleValue(' + response.fid + ',{{$fr->id}})" name="select_rule_type '+ response.fid + '" value="{{ $fr->id }}" class="custom-control-input" @if($fr->rule_type == "text") checked  @endif>'+
+                            '<span class="custom-control-label">{{ $fr->rule_type }}</span>'+
+                            '</label>'+
+                            '@endforeach'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '<div class="form-group enable-option" hidden>'+
+                            '<div class="col-sm">'+
+                            '<div class="row">'+
+                            '<div class="col-sm">Create Options</div>'+
+                            '<div class="col-sm" align="right">'+
+                            '<div onclick=createOption("field' + countId + '")></div>'+
+                            '</div>'+
+                            '</div>'+
+                            '<div class="row">'+
+                            '<div class="col-sm option-panel" style="border: 1px solid lightgray">'+
+                            '<input type="text" value="" class="form-control" onblur="createOption(this,' + response.fid + ')" placeholder="Option1, Option2, Option3">'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'
+                        );
+                        if(flag==false) {
+                            saveNewFieldPositions();
+                            flag = true
+                        }
+                        console.log("xxxxxxxxxxxxx")
+                    },
+                    error: function () {
+                        console.log('error in creating text box')
+                        $('#groupPanel' + countId).slideDown(300)
+                        setTimeout("$('#groupPanel'+countId).slideUp(300)", 2000);
+                    }
+                })
+            } else {
+                qq = 0;
+            }
+        }
+
+        else if (txt == 'Select field') {
+            if (qq == 1) {
+                console.log(txt);
+                console.log(dg);
+                $.ajax({
+                    method: "POST",
+                    url: "{{route('save-new-dynamic-field')}}",
+                    dataType: "json",
+                    data: {
+                        label_name: "New field",
+                        dynamic_group: dg,
+                        //field_rule: tSelectId,
+                        field_type: tSelectId,
+                        field_validation: vRequired,
+                        "_token": "{{ csrf_token() }}"
+                    },
+                    beforeSend: function () {
+                        console.log("Before Send")
+
+                    },
+                    success: function (response) {
+                        console.log('dynamic Select Field created')
+                        $(ui.draggable).attr('id', 'fieldPanel' + countId);
+                        $(ui.draggable).attr('data-index', +response.fid);
+                        $(ui.draggable).attr('style', 'width:100%;height:auto');
+                        $(ui.draggable).attr('class', 'panel panel-default mb-4');
+                        $(ui.draggable).html(
+                            '<div class="panel-heading1">'+
+                            '<div class="expanel-heading clearfix align-items-center" style="background-color: #E3F2FD">'+
+                            '<span style="color: #6b6f80">'+
+                            '<label id="label-field' + response.fid + '">' + response.label_name + '</label>'+
+                            '<sup><label id="label-star' + response.fid + '" style="color:#FF0000">*</label></sup>'+
+                            '</span>'+
+                            '<label id="label' + response.fid + '" style="color:#00008B"></label>'+
+                            '<div class="float-right">'+
+                            '<label class="custom-switch">'+
+                            '<span class="custom-switch-description"></span> &nbsp;'+
+                            '<input type="checkbox" name="custom-switch-checkbox" checked class="custom-switch-input dyFieldStatus" data-field-id="'+response.fid+'">'+
+                            '<span class="custom-switch-indicator"></span>'+
+                            '</label>   &nbsp;'+
+                            '<button class="btn btn-sm btn-primary" type="button"><i class="fa fa-trash-o" onclick=ajaxDeleteField("fieldPanel' + countId + '",' + response.fid + ')></i></button>'+
+                            '<button class="btn btn-sm btn-primary" type="button" data-toggle="collapse" data-target="#field' + countId + '" aria-expanded="false" aria-controls="newcollapse01"><i class="fa fa-bars"></i></button>'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '<div id="field' + countId + '" class="panel-collapse collapse" role="tabpanel" aria-expanded="false">'+
+                            '<div class="panel-body">'+
+                            '<div class="row">'+
+                            '<div class="col-sm-6 col-md-6">'+
+                            '<div class="form-group">'+
+                            '<label class="form-label">Label name</label>'+
+                            '<input type="text" data-field-id="'+ response.fid +'" onclick=labelNameOnInputFunction(this,label'+ response.fid +') onblur="labelNameOnBlurFunction(this,' + response.fid + ')" value="' + response.label_name + '" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" placeholder="Label name">'+
+                            '</div>'+
+                            '</div>'+
+                            '<div class="col-sm-6 col-md-6">'+
+                            '<div class="form-group">'+
+                            '<label class="form-label">Field Type</label>'+
+                            '<select class="form-control custom-select select2-show-search" style="width: 400px;border: 1px solid #ced4da" data-field-id="' + response.fid + '" onchange=getFieldTypeValue(this,"' + response.fid + '","' + countId + '")>'+
+                            '@foreach($fieldType as $ft)'+
+                            '<option value="{{ $ft->id }}_{{ $ft->field_type}}" @if($ft->field_type == "select") selected  @endif>{{ $ft->field_type }}</option>'+
+                            '@endforeach'+
+                            '</select>'+
+                            '</div>'+
+                            '</div>'+
+                            '<div class="col-sm-6 col-md-6">'+
+                            '<div class="form-group">'+
+                            '<label class="form-label">Validation</label>'+
+                            '<div class="form-group"  style="border: 1px solid #6b6f802e;border-radius: 4px; padding:4px;">'+
+                            '<div class="custom-controls-stacked">'+
+                            '@foreach($fieldValidation as $fv)'+
+                            '<label class="custom-control custom-radio">'+
+                            '<input @if($fv->validator_name == "required") checked @endif type="radio" id="selectValidatorName{{ $fv->id }}' + response.fid + '" name="select_validator_name' + response.fid + '" onchange="getFieldValidationValue(' + response.fid + ',{{$fv->id}})" value="{{ $fv->id }}" class="custom-control-input">'+
+                            '<span class="custom-control-label" for="selectValidatorName{{ $fv->id }}' + response.fid + '">{{ $fv->validator_name }}</span>'+
+                            '</label>'+
+                            '@endforeach'+
+                            '</div>'+
+                            '</div>'+
+                            '<div id="mapDone'+response.fid +'">'+
+                            '<span>Map to SIS : </span> <span id="studentDF'+response.fid +'"></span>'+
+                            '</div>'+
+                            '<div id="mapNotDone'+response.fid +'">'+
+                            '<select class="form-control custom-select select2-show-search" data-field-id="'+response.fid +'" style="width: 403px;border: 1px solid #ced4da" onchange=mapToStudent(this,"'+response.fid +'","'+response.fid +'")>'+
+                            '<option value="0">--Select--</option>'+
+                            '@foreach($studentDynamicField as $sdf)'+
+                            '<option class="SIS{{$sdf->id}}" value="{{ $sdf-> id }}_{{ $sdf->label_name}}">{{ $sdf->label_name }}</option>'+
+                            '@endforeach'+
+                            '</select>'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '<div class="col-sm-6 col-md-6">'+
+                            '<div class="form-group enable-radio" hidden>'+
+                            '<label class="form-label">Rules</label>'+
+                            '<div class="form-group " style="border: 1px solid #6b6f802e;border-radius: 4px; padding:4px;">'+
+                            '<div class="custom-controls-stacked">'+
+                            '@foreach($fieldRule as $fr)'+
+                            '<label class="custom-control custom-radio">'+
+                            '<input type="radio" id="selectRuleType{{ $fr->id }}' + response.fid + '" onchange="getFieldRuleValue(' + response.fid + ',{{$fr->id}})" name="select_rule_type '+ response.fid + '" value="{{ $fr->id }}" class="custom-control-input">'+
+                            '<span class="custom-control-label">{{ $fr->rule_type }}</span>'+
+                            '</label>'+
+                            '@endforeach'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '<div class="form-group enable-option">'+
+                            '<div class="col-sm">'+
+                            '<div class="row">'+
+                            '<div class="col-sm">Create Options</div>'+
+                            '<div class="col-sm" align="right">'+
+                            '<div onclick=createOption("field' + countId + '")></div>'+
+                            '</div>'+
+                            '</div>'+
+                            '<div class="row">'+
+                            '<div class="col-sm option-panel" style="border: 1px solid lightgray">'+
+                            '<input type="text" value="" class="form-control" onblur="createOption(this,' + response.fid + ')" placeholder="Option1, Option2, Option3">'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'
+                        );
+
+                        if(flag==false) {
+                            saveNewFieldPositions();
+                            flag = true
+                        }
+                    },
+                    error: function () {
+                        console.log('error in creating Select Field')
+                        $('#groupPanel' + countId).slideDown(300)
+                        setTimeout("$('#groupPanel'+countId).slideUp(300)", 2000);
+                    }
+                })
+            } else {
+                qq = 0;
+            }
+        }
+
+        else if (txt == 'Text area') {
+            if (qq == 1) {
+
+                console.log(txt);
+                console.log(dg);
+                $.ajax({
+                    method: "POST",
+                    url: "{{route('save-new-dynamic-field')}}",
+                    dataType: "json",
+                    data: {
+                        label_name: "New field",
+                        dynamic_group: dg,
+                        //field_rule: tSelectId,
+                        field_type: tTextareaId,
+                        field_validation: vRequired,
+                        "_token": "{{ csrf_token() }}"
+                    },
+                    beforeSend: function () {
+                        console.log("Before Send")
+
+                    },
+                    success: function (response) {
+                        console.log('dynamic Text Area created')
+
+                        $(ui.draggable).attr('id', 'fieldPanel' + countId);
+                        $(ui.draggable).attr('data-index', +response.fid);
+                        $(ui.draggable).attr('style', 'width:100%;height:auto');
+                        $(ui.draggable).attr('class', 'panel panel-default mb-4');
+                        $(ui.draggable).html(
+                            '<div class="panel-heading1">'+
+                            '<div class="expanel-heading clearfix align-items-center" style="background-color: #E3F2FD">'+
+                            '<span style="color: #6b6f80">'+
+                            '<label id="label-field' + response.fid + '">' + response.label_name + '</label>'+
+                            '<sup><label id="label-star' + response.fid + '" style="color:#FF0000">*</label></sup>'+
+                            '</span>'+
+                            '<label id="label' + response.fid + '" style="color:#00008B"></label>'+
+                            '<div class="float-right">'+
+                            '<label class="custom-switch">'+
+                            '<span class="custom-switch-description"></span> &nbsp;'+
+                            '<input type="checkbox" name="custom-switch-checkbox" checked class="custom-switch-input dyFieldStatus" data-field-id="'+response.fid+'">'+
+                            '<span class="custom-switch-indicator"></span>'+
+                            '</label>   &nbsp;'+
+                            '<button class="btn btn-sm btn-primary" type="button"><i class="fa fa-trash-o" onclick=ajaxDeleteField("fieldPanel' + countId + '",' + response.fid + ')></i></button>'+
+                            '<button class="btn btn-sm btn-primary" type="button" data-toggle="collapse" data-target="#field' + countId + '" aria-expanded="false" aria-controls="newcollapse01"><i class="fa fa-bars"></i></button>'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '<div id="field' + countId + '" class="panel-collapse collapse" role="tabpanel" aria-expanded="false">'+
+                            '<div class="panel-body">'+
+                            '<div class="row">'+
+                            '<div class="col-sm-6 col-md-6">'+
+                            '<div class="form-group">'+
+                            '<label class="form-label">Label name</label>'+
+                            '<input type="text" data-field-id="'+ response.fid +'" onclick=labelNameOnInputFunction(this,label'+ response.fid +') onblur="labelNameOnBlurFunction(this,' + response.fid + ')" value="' + response.label_name + '" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" placeholder="Label name">'+
+                            '</div>'+
+                            '</div>'+
+                            '<div class="col-sm-6 col-md-6">'+
+                            '<div class="form-group">'+
+                            '<label class="form-label">Field Type</label>'+
+                            '<select class="form-control custom-select select2-show-search" style="width: 400px;border: 1px solid #ced4da" data-field-id="' + response.fid + '" onchange=getFieldTypeValue(this,"' + response.fid + '","' + countId + '")>'+
+                            '@foreach($fieldType as $ft)'+
+                            '<option value="{{ $ft->id }}_{{ $ft->field_type}}" @if($ft->field_type == "textarea") selected  @endif>{{ $ft->field_type }}</option>'+
+                            '@endforeach'+
+                            '</select>'+
+                            '</div>'+
+                            '</div>'+
+                            '<div class="col-sm-6 col-md-6">'+
+                            '<div class="form-group">'+
+                            '<label class="form-label">Validation</label>'+
+                            '<div class="form-group"  style="border: 1px solid #6b6f802e;border-radius: 4px; padding:4px;">'+
+                            '<div class="custom-controls-stacked">'+
+                            '@foreach($fieldValidation as $fv)'+
+                            '<label class="custom-control custom-radio">'+
+                            '<input @if($fv->validator_name == "required") checked @endif type="radio" id="selectValidatorName{{ $fv->id }}' + response.fid + '" name="select_validator_name' + response.fid + '" onchange="getFieldValidationValue(' + response.fid + ',{{$fv->id}})" value="{{ $fv->id }}" class="custom-control-input">'+
+                            '<span class="custom-control-label" for="selectValidatorName{{ $fv->id }}' + response.fid + '">{{ $fv->validator_name }}</span>'+
+                            '</label>'+
+                            '@endforeach'+
+                            '</div>'+
+                            '</div>'+
+                            '<div id="mapDone'+response.fid +'">'+
+                            '<span>Map to SIS : </span> <span id="studentDF'+response.fid +'"></span>'+
+                            '</div>'+
+                            '<div id="mapNotDone'+response.fid +'">'+
+                            '<select class="form-control custom-select select2-show-search" data-field-id="'+response.fid +'" style="width: 403px;border: 1px solid #ced4da" onchange=mapToStudent(this,"'+response.fid +'","'+response.fid +'")>'+
+                            '<option value="0">--Select--</option>'+
+                            '@foreach($studentDynamicField as $sdf)'+
+                            '<option class="SIS{{$sdf->id}}" value="{{ $sdf-> id }}_{{ $sdf->label_name}}">{{ $sdf->label_name }}</option>'+
+                            '@endforeach'+
+                            '</select>'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '<div class="col-sm-6 col-md-6">'+
+                            '<div class="form-group enable-radio" hidden>'+
+                            '<label class="form-label">Rules</label>'+
+                            '<div class="form-group " style="border: 1px solid #6b6f802e;border-radius: 4px; padding:4px;">'+
+                            '<div class="custom-controls-stacked">'+
+                            '@foreach($fieldRule as $fr)'+
+                            '<label class="custom-control custom-radio">'+
+                            '<input type="radio" id="selectRuleType{{ $fr->id }}' + response.fid + '" onchange="getFieldRuleValue(' + response.fid + ',{{$fr->id}})" name="select_rule_type '+ response.fid + '" value="{{ $fr->id }}" class="custom-control-input">'+
+                            '<span class="custom-control-label">{{ $fr->rule_type }}</span>'+
+                            '</label>'+
+                            '@endforeach'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '<div class="form-group enable-option" hidden>'+
+                            '<div class="col-sm">'+
+                            '<div class="row">'+
+                            '<div class="col-sm">Create Options</div>'+
+                            '<div class="col-sm" align="right">'+
+                            '<div onclick=createOption("field' + countId + '")></div>'+
+                            '</div>'+
+                            '</div>'+
+                            '<div class="row">'+
+                            '<div class="col-sm option-panel" style="border: 1px solid lightgray">'+
+                            '<input type="text" value="" class="form-control" onblur="createOption(this,' + response.fid + ')" placeholder="Option1, Option2, Option3">'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'
+                        );
+                        if(flag==false) {
+                            saveNewFieldPositions();
+                            flag = true
+                        }
+                    },
+                    error: function () {
+                        console.log('error in creating Text Area')
+                        $('#groupPanel' + countId).slideDown(300)
+                        setTimeout("$('#groupPanel'+countId).slideUp(300)", 2000);
+                    }
+                })
+            } else {
+                qq = 0;
+            }
+        }
+
+        else if (txt == 'File') {
+            if (qq == 1) {
+
+                console.log(txt);
+                console.log(dg);
+                $.ajax({
+                    method: "POST",
+                    url: "{{route('save-new-dynamic-field')}}",
+                    dataType: "json",
+                    data: {
+                        label_name: "New field",
+                        dynamic_group: dg,
+                        //field_rule: tSelectId,
+                        field_type: tFileId,
+                        field_validation: vRequired,
+                        "_token": "{{ csrf_token() }}"
+                    },
+                    beforeSend: function () {
+                        console.log("Before Send");
+
+                    },
+                    success: function (response) {
+                        console.log('dynamic File created');
+
+                        $(ui.draggable).attr('id', 'fieldPanel' + countId);
+                        $(ui.draggable).attr('data-index', +response.fid);
+                        $(ui.draggable).attr('style', 'width:100%;height:auto');
+                        $(ui.draggable).attr('class', 'panel panel-default mb-4');
+                        $(ui.draggable).html(
+                            '<div class="panel-heading1">'+
+                            '<div class="expanel-heading clearfix align-items-center" style="background-color: #E3F2FD">'+
+                            '<span style="color: #6b6f80">'+
+                            '<label id="label-field' + response.fid + '">' + response.label_name + '</label>'+
+                            '<sup><label id="label-star' + response.fid + '" style="color:#FF0000">*</label></sup>'+
+                            '</span>'+
+                            '<label id="label' + response.fid + '" style="color:#00008B"></label>'+
+                            '<div class="float-right">'+
+                            '<label class="custom-switch">'+
+                            '<span class="custom-switch-description"></span> &nbsp;'+
+                            '<input type="checkbox" name="custom-switch-checkbox" checked class="custom-switch-input dyFieldStatus" data-field-id="'+response.fid+'">'+
+                            '<span class="custom-switch-indicator"></span>'+
+                            '</label>   &nbsp;'+
+                            '<button class="btn btn-sm btn-primary" type="button"><i class="fa fa-trash-o" onclick=ajaxDeleteField("fieldPanel' + countId + '",' + response.fid + ')></i></button>'+
+                            '<button class="btn btn-sm btn-primary" type="button" data-toggle="collapse" data-target="#field' + countId + '" aria-expanded="false" aria-controls="newcollapse01"><i class="fa fa-bars"></i></button>'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '<div id="field' + countId + '" class="panel-collapse collapse" role="tabpanel" aria-expanded="false">'+
+                            '<div class="panel-body">'+
+                            '<div class="row">'+
+                            '<div class="col-sm-6 col-md-6">'+
+                            '<div class="form-group">'+
+                            '<label class="form-label">Label name</label>'+
+                            '<input type="text" data-field-id="'+ response.fid +'" onclick=labelNameOnInputFunction(this,label'+ response.fid +') onblur="labelNameOnBlurFunction(this,' + response.fid + ')" value="' + response.label_name + '" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" placeholder="Label name">'+
+                            '</div>'+
+                            '</div>'+
+                            '<div class="col-sm-6 col-md-6">'+
+                            '<div class="form-group">'+
+                            '<label class="form-label">Field Type</label>'+
+                            '<select class="form-control custom-select select2-show-search" style="width: 400px;border: 1px solid #ced4da" data-field-id="' + response.fid + '" onchange=getFieldTypeValue(this,"' + response.fid + '","' + countId + '")>'+
+                            '@foreach($fieldType as $ft)'+
+                            '<option value="{{ $ft->id }}_{{ $ft->field_type}}" @if($ft->field_type == "file") selected  @endif>{{ $ft->field_type }}</option>'+
+                            '@endforeach'+
+                            '</select>'+
+                            '</div>'+
+                            '</div>'+
+                            '<div class="col-sm-6 col-md-6">'+
+                            '<div class="form-group">'+
+                            '<label class="form-label">Validation</label>'+
+                            '<div class="form-group"  style="border: 1px solid #6b6f802e;border-radius: 4px; padding:4px;">'+
+                            '<div class="custom-controls-stacked">'+
+                            '@foreach($fieldValidation as $fv)'+
+                            '<label class="custom-control custom-radio">'+
+                            '<input @if($fv->validator_name == "required") checked @endif type="radio" id="selectValidatorName{{ $fv->id }}' + response.fid + '" name="select_validator_name' + response.fid + '" onchange="getFieldValidationValue(' + response.fid + ',{{$fv->id}})" value="{{ $fv->id }}" class="custom-control-input">'+
+                            '<span class="custom-control-label" for="selectValidatorName{{ $fv->id }}' + response.fid + '">{{ $fv->validator_name }}</span>'+
+                            '</label>'+
+                            '@endforeach'+
+                            '</div>'+
+                            '</div>'+
+                            '<div id="mapDone'+response.fid +'">'+
+                            '<span>Map to SIS : </span> <span id="studentDF'+response.fid +'"></span>'+
+                            '</div>'+
+                            '<div id="mapNotDone'+response.fid +'">'+
+                            '<select class="form-control custom-select select2-show-search" data-field-id="'+response.fid +'" style="width: 403px;border: 1px solid #ced4da" onchange=mapToStudent(this,"'+response.fid +'","'+response.fid +'")>'+
+                            '<option value="0">--Select--</option>'+
+                            '@foreach($studentDynamicField as $sdf)'+
+                            '<option class="SIS{{$sdf->id}}" value="{{ $sdf-> id }}_{{ $sdf->label_name}}">{{ $sdf->label_name }}</option>'+
+                            '@endforeach'+
+                            '</select>'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '<div class="col-sm-6 col-md-6">'+
+                            '<div class="form-group enable-radio" hidden>'+
+                            '<label class="form-label">Rules</label>'+
+                            '<div class="form-group " style="border: 1px solid #6b6f802e;border-radius: 4px; padding:4px;">'+
+                            '<div class="custom-controls-stacked">'+
+                            '@foreach($fieldRule as $fr)'+
+                            '<label class="custom-control custom-radio">'+
+                            '<input type="radio" id="selectRuleType{{ $fr->id }}' + response.fid + '" onchange="getFieldRuleValue(' + response.fid + ',{{$fr->id}})" name="select_rule_type '+ response.fid + '" value="{{ $fr->id }}" class="custom-control-input">'+
+                            '<span class="custom-control-label">{{ $fr->rule_type }}</span>'+
+                            '</label>'+
+                            '@endforeach'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '<div class="form-group enable-option" hidden>'+
+                            '<div class="col-sm">'+
+                            '<div class="row">'+
+                            '<div class="col-sm">Create Options</div>'+
+                            '<div class="col-sm" align="right">'+
+                            '<div onclick=createOption("field' + countId + '")></div>'+
+                            '</div>'+
+                            '</div>'+
+                            '<div class="row">'+
+                            '<div class="col-sm option-panel" style="border: 1px solid lightgray">'+
+                            '<input type="text" value="" class="form-control" onblur="createOption(this,' + response.fid + ')" placeholder="Option1, Option2, Option3">'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'
+                        );
+                        if(flag==false) {
+                            saveNewFieldPositions();
+                            flag = true
+                        }
+                    },
+                    error: function () {
+                        console.log('error in creating File')
+                        $('#groupPanel' + countId).slideDown(300)
+                        setTimeout("$('#groupPanel'+countId).slideUp(300)", 2000);
+                    }
+                })
+            } else {
+                qq = 0;
+            }
+        }
+
+        else if (txt == 'Check box') {
+            if (qq == 1) {
+
+                console.log(txt);
+                console.log(dg);
+                $.ajax({
+                    method: "POST",
+                    url: "{{route('save-new-dynamic-field')}}",
+                    dataType: "json",
+                    data: {
+                        label_name: "New field",
+                        dynamic_group: dg,
+                        //field_rule: tSelectId,
+                        field_type: tCheckboxId,
+                        field_validation: vRequired,
+                        "_token": "{{ csrf_token() }}"
+                    },
+                    beforeSend: function () {
+                        console.log("Before Send")
+
+                    },
+                    success: function (response) {
+                        console.log('dynamic Check Box created')
+
+                        $(ui.draggable).attr('id', 'fieldPanel' + countId);
+                        $(ui.draggable).attr('data-index', +response.fid);
+                        $(ui.draggable).attr('style', 'width:100%;height:auto');
+                        $(ui.draggable).attr('class', 'panel panel-default mb-4');
+                        $(ui.draggable).html(
+                            '<div class="panel-heading1">'+
+                            '<div class="expanel-heading clearfix align-items-center" style="background-color: #E3F2FD">'+
+                            '<span style="color: #6b6f80">'+
+                            '<label id="label-field' + response.fid + '">' + response.label_name + '</label>'+
+                            '<sup><label id="label-star' + response.fid + '" style="color:#FF0000">*</label></sup>'+
+                            '</span>'+
+                            '<label id="label' + response.fid + '" style="color:#00008B"></label>'+
+                            '<div class="float-right">'+
+                            '<label class="custom-switch">'+
+                            '<span class="custom-switch-description"></span> &nbsp;'+
+                            '<input type="checkbox" name="custom-switch-checkbox" checked class="custom-switch-input dyFieldStatus" data-field-id="'+response.fid+'">'+
+                            '<span class="custom-switch-indicator"></span>'+
+                            '</label>   &nbsp;'+
+                            '<button class="btn btn-sm btn-primary" type="button"><i class="fa fa-trash-o" onclick=ajaxDeleteField("fieldPanel' + countId + '",' + response.fid + ')></i></button>'+
+                            '<button class="btn btn-sm btn-primary" type="button" data-toggle="collapse" data-target="#field' + countId + '" aria-expanded="false" aria-controls="newcollapse01"><i class="fa fa-bars"></i></button>'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '<div id="field' + countId + '" class="panel-collapse collapse" role="tabpanel" aria-expanded="false">'+
+                            '<div class="panel-body">'+
+                            '<div class="row">'+
+                            '<div class="col-sm-6 col-md-6">'+
+                            '<div class="form-group">'+
+                            '<label class="form-label">Label name</label>'+
+                            '<input type="text" data-field-id="'+ response.fid +'" onclick=labelNameOnInputFunction(this,label'+ response.fid +') onblur="labelNameOnBlurFunction(this,' + response.fid + ')" value="' + response.label_name + '" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" placeholder="Label name">'+
+                            '</div>'+
+                            '</div>'+
+                            '<div class="col-sm-6 col-md-6">'+
+                            '<div class="form-group">'+
+                            '<label class="form-label">Field Type</label>'+
+                            '<select class="form-control custom-select select2-show-search" style="width: 400px;border: 1px solid #ced4da" data-field-id="' + response.fid + '" onchange=getFieldTypeValue(this,"' + response.fid + '","' + countId + '")>'+
+                            '@foreach($fieldType as $ft)'+
+                            '<option value="{{ $ft->id }}_{{ $ft->field_type}}" @if($ft->field_type == "checkbox") selected  @endif>{{ $ft->field_type }}</option>'+
+                            '@endforeach'+
+                            '</select>'+
+                            '</div>'+
+                            '</div>'+
+                            '<div class="col-sm-6 col-md-6">'+
+                            '<div class="form-group">'+
+                            '<label class="form-label">Validation</label>'+
+                            '<div class="form-group"  style="border: 1px solid #6b6f802e;border-radius: 4px; padding:4px;">'+
+                            '<div class="custom-controls-stacked">'+
+                            '@foreach($fieldValidation as $fv)'+
+                            '<label class="custom-control custom-radio">'+
+                            '<input @if($fv->validator_name == "required") checked @endif type="radio" id="selectValidatorName{{ $fv->id }}' + response.fid + '" name="select_validator_name' + response.fid + '" onchange="getFieldValidationValue(' + response.fid + ',{{$fv->id}})" value="{{ $fv->id }}" class="custom-control-input">'+
+                            '<span class="custom-control-label" for="selectValidatorName{{ $fv->id }}' + response.fid + '">{{ $fv->validator_name }}</span>'+
+                            '</label>'+
+                            '@endforeach'+
+                            '</div>'+
+                            '</div>'+
+                            '<div id="mapDone'+response.fid +'">'+
+                            '<span>Map to SIS : </span> <span id="studentDF'+response.fid +'"></span>'+
+                            '</div>'+
+                            '<div id="mapNotDone'+response.fid +'">'+
+                            '<select class="form-control custom-select select2-show-search" data-field-id="'+response.fid +'" style="width: 403px;border: 1px solid #ced4da" onchange=mapToStudent(this,"'+response.fid +'","'+response.fid +'")>'+
+                            '<option value="0">--Select--</option>'+
+                            '@foreach($studentDynamicField as $sdf)'+
+                            '<option class="SIS{{$sdf->id}}" value="{{ $sdf-> id }}_{{ $sdf->label_name}}">{{ $sdf->label_name }}</option>'+
+                            '@endforeach'+
+                            '</select>'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '<div class="col-sm-6 col-md-6">'+
+                            '<div class="form-group enable-radio" hidden>'+
+                            '<label class="form-label">Rules</label>'+
+                            '<div class="form-group " style="border: 1px solid #6b6f802e;border-radius: 4px; padding:4px;">'+
+                            '<div class="custom-controls-stacked">'+
+                            '@foreach($fieldRule as $fr)'+
+                            '<label class="custom-control custom-radio">'+
+                            '<input type="radio" id="selectRuleType{{ $fr->id }}' + response.fid + '" onchange="getFieldRuleValue(' + response.fid + ',{{$fr->id}})" name="select_rule_type '+ response.fid + '" value="{{ $fr->id }}" class="custom-control-input">'+
+                            '<span class="custom-control-label">{{ $fr->rule_type }}</span>'+
+                            '</label>'+
+                            '@endforeach'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '<div class="form-group enable-option" >'+
+                            '<div class="col-sm">'+
+                            '<div class="row">'+
+                            '<div class="col-sm">Create Options</div>'+
+                            '<div class="col-sm" align="right">'+
+                            '<div onclick=createOption("field' + countId + '")></div>'+
+                            '</div>'+
+                            '</div>'+
+                            '<div class="row">'+
+                            '<div class="col-sm option-panel" style="border: 1px solid lightgray">'+
+                            '<input type="text" value="" class="form-control" onblur="createOption(this,' + response.fid + ')" placeholder="Option1, Option2, Option3">'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'
+                        );
+                        if(flag==false) {
+                            saveNewFieldPositions();
+                            flag = true
+                        }
+                    },
+                    error: function () {
+                        console.log('error in creating Check Box')
+                        $('#groupPanel' + countId).slideDown(300)
+                        setTimeout("$('#groupPanel'+countId).slideUp(300)", 2000);
+                    }
+                })
+            } else {
+                qq = 0;
+            }
+        }
+
+        else if (txt == 'Radio button') {
+            if (qq == 1) {
+
+                console.log(txt);
+                console.log(dg);
+                $.ajax({
+                    method: "POST",
+                    url: "{{route('save-new-dynamic-field')}}",
+                    dataType: "json",
+                    data: {
+                        label_name: "New field",
+                        dynamic_group: dg,
+                        //field_rule: tSelectId,
+                        field_type: tRadioId,
+                        field_validation: vRequired,
+                        "_token": "{{ csrf_token() }}"
+                    },
+                    beforeSend: function () {
+                        console.log("Before Send")
+
+                    },
+                    success: function (response) {
+                        console.log('dynamic Radio Box created')
+
+                        $(ui.draggable).attr('id', 'fieldPanel' + countId);
+                        $(ui.draggable).attr('data-index', +response.fid);
+                        $(ui.draggable).attr('style', 'width:100%;height:auto');
+                        $(ui.draggable).attr('class', 'panel panel-default mb-4');
+                        $(ui.draggable).html(
+                            '<div class="panel-heading1">'+
+                            '<div class="expanel-heading clearfix align-items-center" style="background-color: #E3F2FD">'+
+                            '<span style="color: #6b6f80">'+
+                            '<label id="label-field' + response.fid + '">' + response.label_name + '</label>'+
+                            '<sup><label id="label-star' + response.fid + '" style="color:#FF0000">*</label></sup>'+
+                            '</span>'+
+                            '<label id="label' + response.fid + '" style="color:#00008B"></label>'+
+                            '<div class="float-right">'+
+                            '<label class="custom-switch">'+
+                            '<span class="custom-switch-description"></span> &nbsp;'+
+                            '<input type="checkbox" name="custom-switch-checkbox" checked class="custom-switch-input dyFieldStatus" data-field-id="'+response.fid+'">'+
+                            '<span class="custom-switch-indicator"></span>'+
+                            '</label>   &nbsp;'+
+                            '<button class="btn btn-sm btn-primary" type="button"><i class="fa fa-trash-o" onclick=ajaxDeleteField("fieldPanel' + countId + '",' + response.fid + ')></i></button>'+
+                            '<button class="btn btn-sm btn-primary" type="button" data-toggle="collapse" data-target="#field' + countId + '" aria-expanded="false" aria-controls="newcollapse01"><i class="fa fa-bars"></i></button>'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '<div id="field' + countId + '" class="panel-collapse collapse" role="tabpanel" aria-expanded="false">'+
+                            '<div class="panel-body">'+
+                            '<div class="row">'+
+                            '<div class="col-sm-6 col-md-6">'+
+                            '<div class="form-group">'+
+                            '<label class="form-label">Label name</label>'+
+                            '<input type="text" data-field-id="'+ response.fid +'" onclick=labelNameOnInputFunction(this,label'+ response.fid +') onblur="labelNameOnBlurFunction(this,' + response.fid + ')" value="' + response.label_name + '" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" placeholder="Label name">'+
+                            '</div>'+
+                            '</div>'+
+                            '<div class="col-sm-6 col-md-6">'+
+                            '<div class="form-group">'+
+                            '<label class="form-label">Field Type</label>'+
+                            '<select class="form-control custom-select select2-show-search" style="width: 400px;border: 1px solid #ced4da" data-field-id="' + response.fid + '" onchange=getFieldTypeValue(this,"' + response.fid + '","' + countId + '")>'+
+                            '@foreach($fieldType as $ft)'+
+                            '<option value="{{ $ft->id }}_{{ $ft->field_type}}" @if($ft->field_type == "radio") selected  @endif>{{ $ft->field_type }}</option>'+
+                            '@endforeach'+
+                            '</select>'+
+                            '</div>'+
+                            '</div>'+
+                            '<div class="col-sm-6 col-md-6">'+
+                            '<div class="form-group">'+
+                            '<label class="form-label">Validation</label>'+
+                            '<div class="form-group"  style="border: 1px solid #6b6f802e;border-radius: 4px; padding:4px;">'+
+                            '<div class="custom-controls-stacked">'+
+                            '@foreach($fieldValidation as $fv)'+
+                            '<label class="custom-control custom-radio">'+
+                            '<input @if($fv->validator_name == "required") checked @endif type="radio" id="selectValidatorName{{ $fv->id }}' + response.fid + '" name="select_validator_name' + response.fid + '" onchange="getFieldValidationValue(' + response.fid + ',{{$fv->id}})" value="{{ $fv->id }}" class="custom-control-input">'+
+                            '<span class="custom-control-label" for="selectValidatorName{{ $fv->id }}' + response.fid + '">{{ $fv->validator_name }}</span>'+
+                            '</label>'+
+                            '@endforeach'+
+                            '</div>'+
+                            '</div>'+
+                            '<div id="mapDone'+response.fid +'">'+
+                            '<span>Map to SIS : </span> <span id="studentDF'+response.fid +'"></span>'+
+                            '</div>'+
+                            '<div id="mapNotDone'+response.fid +'">'+
+                            '<select class="form-control custom-select select2-show-search" data-field-id="'+response.fid +'" style="width: 403px;border: 1px solid #ced4da" onchange=mapToStudent(this,"'+response.fid +'","'+response.fid +'")>'+
+                            '<option value="0">--Select--</option>'+
+                            '@foreach($studentDynamicField as $sdf)'+
+                            '<option class="SIS{{$sdf->id}}" value="{{ $sdf-> id }}_{{ $sdf->label_name}}">{{ $sdf->label_name }}</option>'+
+                            '@endforeach'+
+                            '</select>'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '<div class="col-sm-6 col-md-6">'+
+                            '<div class="form-group enable-radio" hidden>'+
+                            '<label class="form-label">Rules</label>'+
+                            '<div class="form-group " style="border: 1px solid #6b6f802e;border-radius: 4px; padding:4px;">'+
+                            '<div class="custom-controls-stacked">'+
+                            '@foreach($fieldRule as $fr)'+
+                            '<label class="custom-control custom-radio">'+
+                            '<input type="radio" id="selectRuleType{{ $fr->id }}' + response.fid + '" onchange="getFieldRuleValue(' + response.fid + ',{{$fr->id}})" name="select_rule_type '+ response.fid + '" value="{{ $fr->id }}" class="custom-control-input">'+
+                            '<span class="custom-control-label">{{ $fr->rule_type }}</span>'+
+                            '</label>'+
+                            '@endforeach'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '<div class="form-group enable-option" >'+
+                            '<div class="col-sm">'+
+                            '<div class="row">'+
+                            '<div class="col-sm">Create Options</div>'+
+                            '<div class="col-sm" align="right">'+
+                            '<div onclick=createOption("field' + countId + '")></div>'+
+                            '</div>'+
+                            '</div>'+
+                            '<div class="row">'+
+                            '<div class="col-sm option-panel" style="border: 1px solid lightgray">'+
+                            '<input type="text" value="" class="form-control" onblur="createOption(this,' + response.fid + ')" placeholder="Option1, Option2, Option3">'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'+
+                            '</div>'
+                        );
+
+                        if(flag==false) {
+                            saveNewFieldPositions();
+                            flag = true
+                        }
+
+                    },
+                    error: function () {
+                        console.log('error in creating Check Box')
+
+
+                        $('#groupPanel' + countId).slideDown(300)
+                        setTimeout("$('#groupPanel'+countId).slideUp(300)", 2000);
+
+
+                    }
+                })
+            } else {
+                qq = 0;
+            }
+        }
+
+        else{
+            //alert('other');
+        }
+
+        countId++;
+    }
+
+});
+
+countId++;
+
+function deleteGroup(groupIdPanelId) {
+    $('#' + groupIdPanelId).slideUp(200, function () {
+        $(this).remove()
+    });
+}
+
+function ajaxDeleteGroup(groupIdPanelId, gpid) {
+
+    var r = confirm("Do you want to delete");
+    if (r == true) {
+        var url1     =   '{{ route("delete-dynamic-group", ":id")}}';
+        url1     =   url1.replace(':id', gpid);
+        $.ajax({
+            method: "DELETE",
+            url: url1,
+            dataType: "json",
+            data: {
+                "_token": "{{ csrf_token() }}",
+            },
+            beforeSend: function () {
+                console.log("beforeSend")
+            },
+            success: function (response) {
+                if(response.status=="success"){
+                    console.log("group deleted successfully");
+                    $('#' + groupIdPanelId).slideUp(200, function () {
+                        $(this).remove()
+                    });
+                }
+                else if(response.status=="fail"){
+                    alert('Cant delete when dynamic group contains dynamic fields.')
+                }
+                else{
+                    alert('other');
+                }
+            },
+            error: function () {
+                console.log("error")
+                $('#groupPanel' + countId).slideDown(300)
+                setTimeout("$('#groupPanel'+countId).slideUp(300)", 2000);
+            }
+        })
+    }
+}
+
+function deleteField(fieldPanelId) {
+    console.log(fieldPanelId)
+
+    $('#' + fieldPanelId).slideUp(200, function () {
+        $(this).remove()
+    });
+}
+
+function ajaxDeleteField(fieldPanelId, fid) {
+    console.log(fid)
+    console.log(fieldPanelId)
+
+
+    var r = confirm("Do you want to delete");
+    if (r == true) {
+        var url1     =   '{{ route("delete-dynamic-field", ":id")}}';
+        url1     =   url1.replace(':id', fid);
+        $.ajax({
+            method: "DELETE",
+            url: url1,
+            dataType: "json",
+            data: {
+                "_token": "{{ csrf_token() }}",
+            },
+            beforeSend: function () {
+
+            },
+            success: function (response) {
+                console.log("Field deleted successfully");
+                $('#' + fieldPanelId).slideUp(200, function () {
+                    $(this).remove()
+                });
+            },
+            error: function () {
+                console.log("Error");
+            }
+        })
+
+    } else {
+
+    }
+
+
+}
+
+function addGroup() {
+    $.ajax({
+        method: "POST",
+        url: "{{route('save-new-dynamic-group')}}",
+        dataType: "json",
+        data: {
+            group_name: 'New group',
+            group_type: '{{ $groupType->id }}',
+            "_token": "{{ csrf_token() }}",
+        },
+        beforeSend: function () {
+            $('#loader').show()
+            console.log("beforeSend")
+        },
+        success: function (response) {
+            $('#loader').hide()
+            console.log(response.id)
+            addGroupFunc(response.id);
+        },
+        error: function () {
+            $('#sortGroup').prepend('' +
+                '<div id="groupPanel' + countId + '" class="row group-panel" style="display:none">' +
+                '<div class="col-sm-12">' +
+                '<div id="accordion">' +
+                '<div class="card" style="border:none">' +
+                '<div class="card-header" id="headingOne" style="border:none" >' +
+                '<div class="row">' +
+                '<div class="col-sm-11">' +
+                '<button style="padding:0px" class="btn btn-link" data-toggle="collapse" data-target="#group' + countId + '" aria-expanded="true" aria-controls="studentDetails">' +
+                '<div id="pp" style="font-size: 18px;color:red"><span style="font-weight:bold">ERROR : </span><span style="font-size:14px">Group cannot be created</span> </div>' +
+                '</button>' +
+                '</div>' +
+                '<div class="col-sm-1" align="right" style="color:red">' +
+                '<i class="fas fa-trash" onclick=deleteGroup("groupPanel' + countId + '")></i>' +
+                '</div>' +
+                '</div>' +
+                '</div>' +
+                '</div>' +
+                '</div>' +
+                '</div>' +
+                '</div>' +
+                '')
+            $('#groupPanel' + countId).slideDown(300)
+            setTimeout("$('#groupPanel'+countId).slideUp(1000)", 2000);
+
+
+        }
+    })
+}
+
+function addGroupFunc(gpid) {
+    $('#sortGroup').prepend(
+        '<div class="expanel group-panel" id="groupPanel' + gpid + '" data-index="' + gpid + '" data-position="0" style="display:none">'+
+        '<div class="expanel-heading clearfix align-items-center" style="background-color: #9ce8ff">'+
+        '<input class="field-disabled" data-group-id="' + gpid + '" type="text" onclick="groupNameOnClickFunction(this)" onblur="groupNameOnBlurFunction(this)" value="New Group">'+
+        '<div class="float-right">'+
+        '<label class="custom-switch">'+
+        '<span class="custom-switch-description"></span> &nbsp;'+
+        '<input type="checkbox" name="custom-switch-checkbox" checked class="custom-switch-input dyGroupStatus" data-group-id="' + gpid + '">'+
+        '<span class="custom-switch-indicator"></span>'+
+        '</label>   &nbsp;   &nbsp;'+
+        '<button class="btn btn-sm btn-primary" type="button"><i class="fa fa-trash-o" onclick=ajaxDeleteGroup("groupPanel' + gpid + '","' + gpid + '")></i></button>'+
+        '<button class="btn btn-sm btn-primary" type="button" data-toggle="collapse" data-target="#group' + gpid + '" aria-expanded="false" aria-controls="collapse01"><i class="fa fa-bars"></i></button>'+
+        '</div>'+
+        '</div>'+
+        '<div class="expanel-body collapse show" id="group' + gpid + '">'+
+        '<div class="card-body" style="padding-top: 0px;">'+
+        '<div class="form-group">'+
+        '<label>Field per row</label>'+
+        '<input type="text" class="form-control onlyNumeric onlyNumericCls" data-group-id="' + gpid + '" onblur="updateFieldsPerRow(this)" placeholder="fields per row" value="4" style="width: 200px">'+
+        '</div>'+
+        '<div id="accordion" class="sort-field" style="min-height:44px">'+
+        '<input class="mygpid" type="text" value="' + gpid + '" hidden>'+
+        '</div>'+
+        '</div>'+
+        '</div>'+
+        '</div>'
+    );
+
+    $('#groupPanel' + gpid).slideDown(400);
+
+    $("#sortGroup").sortable();
+    var flag = true
+    $(".sort-field").sortable({
+        axis: "y",
+        opacity: 0.5,
+        update: function (event, ui) {
+
+            /*var pos=$(this).sortable('toArray').toString();
+            console.log(pos);*/
+            if (flag == true) {
+                $(this).children().each(function (index) {
+                    console.log("index : " + index)
+                    if (index == 0) {
+                    }
+
+                    else {
+                        if ($(this).attr('data-position') != (index)) {
+                            $(this).attr('data-position', (index)).addClass('updated');
+                        }
+                    }
+                });
+
+                saveNewFieldPositionsFirst();
+                flag = false
+            }
+        },
+        receive: function (event, ui) {
+            console.log("second")
+            // var pos=$(this).sortable('toArray').toString();
+            console.log("in received");
+            if (flag == false) {
+
+                $(this).children().each(function (index) {
+                    console.log("index : " + index)
+                    if (index == 0) {
+                    } else {
+                        if ($(this).attr('data-position') != (index)) {
+                            $(this).attr('data-position', (index)).addClass('updated');
+                        }
+                    }
+                });
+
+            }
+            // if (flag == true) {
+            //     saveNewFieldPositions();
+            // }
+        }
+    });
+
+    function saveNewFieldPositionsFirst() {
+        var positions = [];
+        $('.updated').each(function () {
+            positions.push([$(this).attr('data-index'), $(this).attr('data-position')]);
+            //console.log($(this).attr('data-index'))
+            $(this).removeClass('updated');
+
+        });
+        //console.log(positions);
+
+        $.ajax({
+            url: '{{route('sort-dynamic-fields1')}}',
+            method: 'POST',
+            dataType: "json",
+            data: {
+                update: 1,
+                positions: positions,
+                "_token": "{{ csrf_token() }}"
+            },
+            beforeSend: function () {
+                console.log("Before Send to sort")
+            },
+            success: function (response) {
+                console.log("Success after sort");
+                //console.log(response);
+                //flag=true
+
+            },
+            error: function () {
+                console.log('error in Sorting')
+
+                $('#groupPanel' + countId).slideDown(300)
+                setTimeout("$('#groupPanel'+countId).slideUp(300)", 2000);
+            }
+        });
+    }
+
+    $(".sort-field").disableSelection();
+
+    $(".draggableFields").draggable({
+        connectToSortable: ".sort-field",
+        helper: 'clone',
+        revert: "invalid",
+        start: function (event, ui) {
+            console.log("start drag ..");
+            flag=false;
+        },
+        stop: function (event, ui) {
+            //$(this).attr('style', 'width:100%;height:auto');
+            flag=false;
+            console.log("stop drag ..");
+        }
+    });
+
+    var qq = 0
+    $(".sort-field").droppable({
+        accept      :  ".draggableFields",
+        tolerance   :  'intersect',
+        drop: function (ev, ui) {
+            var txt  =  $(ui.draggable).find('span').text();
+            var dg   =  $(this).find('.mygpid').val();
+            qq++;
+            if (txt == 'Text field') {
+                var tgpid = $(this).find('.mygpid').val();
+                if (qq == 1) {
+                    $.ajax({
+                        method      : "POST",
+                        url         : "{{route('save-new-dynamic-field')}}",
+                        dataType    : "json",
+                        data        : {
+                            label_name      : "New field",
+                            dynamic_group   : tgpid,
+                            field_rule      : rTextId,
+                            field_type      : tTextId,
+                            field_validation: vRequired,
+                            "_token"        : "{{ csrf_token() }}"
+                        },
+                        beforeSend: function () {
+                            console.log("Before Send ,,")
+
+                        },
+                        success: function (response) {
+                            console.log('dynamic text box created ..');
+                            console.log(response.fid)
+                            $(ui.draggable).attr('id', 'fieldPanel' + countId);
+                            $(ui.draggable).attr('data-index', +response.fid);
+                            $(ui.draggable).attr('style', 'width:100%;height:auto');
+                            $(ui.draggable).attr('class', 'panel panel-default mb-4');
+                            $(ui.draggable).html(
+                                '<div class="panel-heading1">'+
+                                '<div class="expanel-heading clearfix align-items-center" style="background-color: #E3F2FD">'+
+                                '<span style="color: #6b6f80">'+
+                                '<label id="label-field' + response.fid + '">' + response.label_name + '</label>'+
+                                '<sup><label id="label-star' + response.fid + '" style="color:#FF0000">*</label></sup>'+
+                                '</span>'+
+                                '<label id="label' + response.fid + '" style="color:#00008B"></label>'+
+                                '<div class="float-right">'+
+                                '<label class="custom-switch">'+
+                                '<span class="custom-switch-description"></span> &nbsp;'+
+                                '<input type="checkbox" name="custom-switch-checkbox" checked class="custom-switch-input dyFieldStatus" data-field-id="'+response.fid+'">'+
+                                '<span class="custom-switch-indicator"></span>'+
+                                '</label>   &nbsp;'+
+                                '<button class="btn btn-sm btn-primary" type="button"><i class="fa fa-trash-o" onclick=ajaxDeleteField("fieldPanel' + countId + '",' + response.fid + ')></i></button>'+
+                                '<button class="btn btn-sm btn-primary" type="button" data-toggle="collapse" data-target="#field' + countId + '" aria-expanded="false" aria-controls="newcollapse01"><i class="fa fa-bars"></i></button>'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '<div id="field' + countId + '" class="panel-collapse collapse" role="tabpanel" aria-expanded="false">'+
+                                '<div class="panel-body">'+
+                                '<div class="row">'+
+                                '<div class="col-sm-6 col-md-6">'+
+                                '<div class="form-group">'+
+                                '<label class="form-label">Label name</label>'+
+                                '<input type="text" data-field-id="'+ response.fid +'" onclick=labelNameOnInputFunction(this,label'+ response.fid +') onblur="labelNameOnBlurFunction(this,' + response.fid + ')" value="' + response.label_name + '" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" placeholder="Label name">'+
+                                '</div>'+
+                                '</div>'+
+                                '<div class="col-sm-6 col-md-6">'+
+                                '<div class="form-group">'+
+                                '<label class="form-label">Field Type</label>'+
+                                '<select class="form-control custom-select select2-show-search" style="width: 400px;border: 1px solid #ced4da" data-field-id="' + response.fid + '" onchange=getFieldTypeValue(this,"' + response.fid + '","' + countId + '")>'+
+                                '@foreach($fieldType as $ft)'+
+                                '<option value="{{ $ft->id }}_{{ $ft->field_type}}" @if($ft->field_type == "text") selected  @endif>{{ $ft->field_type }}</option>'+
+                                '@endforeach'+
+                                '</select>'+
+                                '</div>'+
+                                '</div>'+
+                                '<div class="col-sm-6 col-md-6">'+
+                                '<div class="form-group">'+
+                                '<label class="form-label">Validation</label>'+
+                                '<div class="form-group"  style="border: 1px solid #6b6f802e;border-radius: 4px; padding:4px;">'+
+                                '<div class="custom-controls-stacked">'+
+                                '@foreach($fieldValidation as $fv)'+
+                                '<label class="custom-control custom-radio">'+
+                                '<input @if($fv->validator_name == "required") checked @endif type="radio" id="selectValidatorName{{ $fv->id }}' + response.fid + '" name="select_validator_name' + response.fid + '" onchange="getFieldValidationValue(' + response.fid + ',{{$fv->id}})" value="{{ $fv->id }}" class="custom-control-input">'+
+                                '<span class="custom-control-label" for="selectValidatorName{{ $fv->id }}' + response.fid + '">{{ $fv->validator_name }}</span>'+
+                                '</label>'+
+                                '@endforeach'+
+                                '</div>'+
+                                '</div>'+
+                                '<div id="mapDone'+response.fid +'">'+
+                                '<span>Map to SIS : </span> <span id="studentDF'+response.fid +'"></span>'+
+                                '</div>'+
+                                '<div id="mapNotDone'+response.fid +'">'+
+                                '<select class="form-control custom-select select2-show-search" data-field-id="'+response.fid +'" style="width: 403px;border: 1px solid #ced4da" onchange=mapToStudent(this,"'+response.fid +'","'+response.fid +'")>'+
+                                '<option value="0">--Select--</option>'+
+                                '@foreach($studentDynamicField as $sdf)'+
+                                '<option class="SIS{{$sdf->id}}" value="{{ $sdf-> id }}_{{ $sdf->label_name}}">{{ $sdf->label_name }}</option>'+
+                                '@endforeach'+
+                                '</select>'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '<div class="col-sm-6 col-md-6">'+
+                                '<div class="form-group enable-radio">'+
+                                '<label class="form-label">Rules</label>'+
+                                '<div class="form-group " style="border: 1px solid #6b6f802e;border-radius: 4px; padding:4px;">'+
+                                '<div class="custom-controls-stacked">'+
+                                '@foreach($fieldRule as $fr)'+
+                                '<label class="custom-control custom-radio">'+
+                                '<input type="radio" id="selectRuleType{{ $fr->id }}' + response.fid + '" onchange="getFieldRuleValue(' + response.fid + ',{{$fr->id}})" name="select_rule_type '+ response.fid + '" value="{{ $fr->id }}" class="custom-control-input" @if($fr->rule_type == "text") checked  @endif>'+
+                                '<span class="custom-control-label">{{ $fr->rule_type }}</span>'+
+                                '</label>'+
+                                '@endforeach'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '<div class="form-group enable-option" hidden>'+
+                                '<div class="col-sm">'+
+                                '<div class="row">'+
+                                '<div class="col-sm">Create Options</div>'+
+                                '<div class="col-sm" align="right">'+
+                                '<div onclick=createOption("field' + countId + '")></div>'+
+                                '</div>'+
+                                '</div>'+
+                                '<div class="row">'+
+                                '<div class="col-sm option-panel" style="border: 1px solid lightgray">'+
+                                '<input type="text" value="" class="form-control" onblur="createOption(this,' + response.fid + ')" placeholder="Option1, Option2, Option3">'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'
+                            );
+                            if(flag==false) {
+                                saveNewFieldPositions();
+                                flag = true
+                            }
+                        },
+                        error: function () {
+                            console.log('error in creating text box')
+
+                            $('#groupPanel' + countId).slideDown(300)
+                            setTimeout("$('#groupPanel'+countId).slideUp(300)", 2000);
+
+
+                        }
+                    })
+                } else {
+                    qq = 0;
+                }
+            }
+
+            else if (txt == 'Select field') {
+                if (qq == 1) {
+
+                    console.log(txt);
+                    console.log(dg);
+                    $.ajax({
+                        method      : "POST",
+                        url         : "{{route('save-new-dynamic-field')}}",
+                        dataType    : "json",
+                        data        : {
+                            label_name      : "New field",
+                            dynamic_group   : dg,
+                            field_type      : tSelectId,
+                            field_validation: vRequired,
+                            "_token"        : "{{ csrf_token() }}"
+                        },
+                        beforeSend: function () {
+                            console.log("Before Send")
+
+                        },
+                        success: function (response) {
+                            console.log('dynamic Select Field created')
+                            $(ui.draggable).attr('id', 'fieldPanel' + countId);
+                            $(ui.draggable).attr('data-index', +response.fid);
+                            $(ui.draggable).attr('style', 'width:100%;height:auto');
+                            $(ui.draggable).attr('class', 'panel panel-default mb-4');
+                            $(ui.draggable).html(
+                                '<div class="panel-heading1">'+
+                                '<div class="expanel-heading clearfix align-items-center" style="background-color: #E3F2FD">'+
+                                '<span style="color: #6b6f80">'+
+                                '<label id="label-field' + response.fid + '">' + response.label_name + '</label>'+
+                                '<sup><label id="label-star' + response.fid + '" style="color:#FF0000">*</label></sup>'+
+                                '</span>'+
+                                '<label id="label' + response.fid + '" style="color:#00008B"></label>'+
+                                '<div class="float-right">'+
+                                '<label class="custom-switch">'+
+                                '<span class="custom-switch-description"></span> &nbsp;'+
+                                '<input type="checkbox" name="custom-switch-checkbox" checked class="custom-switch-input dyFieldStatus" data-field-id="'+response.fid+'">'+
+                                '<span class="custom-switch-indicator"></span>'+
+                                '</label>   &nbsp;'+
+                                '<button class="btn btn-sm btn-primary" type="button"><i class="fa fa-trash-o" onclick=ajaxDeleteField("fieldPanel' + countId + '",' + response.fid + ')></i></button>'+
+                                '<button class="btn btn-sm btn-primary" type="button" data-toggle="collapse" data-target="#field' + countId + '" aria-expanded="false" aria-controls="newcollapse01"><i class="fa fa-bars"></i></button>'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '<div id="field' + countId + '" class="panel-collapse collapse" role="tabpanel" aria-expanded="false">'+
+                                '<div class="panel-body">'+
+                                '<div class="row">'+
+                                '<div class="col-sm-6 col-md-6">'+
+                                '<div class="form-group">'+
+                                '<label class="form-label">Label name</label>'+
+                                '<input type="text" data-field-id="'+ response.fid +'" onclick=labelNameOnInputFunction(this,label'+ response.fid +') onblur="labelNameOnBlurFunction(this,' + response.fid + ')" value="' + response.label_name + '" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" placeholder="Label name">'+
+                                '</div>'+
+                                '</div>'+
+                                '<div class="col-sm-6 col-md-6">'+
+                                '<div class="form-group">'+
+                                '<label class="form-label">Field Type</label>'+
+                                '<select class="form-control custom-select select2-show-search" style="width: 400px;border: 1px solid #ced4da" data-field-id="' + response.fid + '" onchange=getFieldTypeValue(this,"' + response.fid + '","' + countId + '")>'+
+                                '@foreach($fieldType as $ft)'+
+                                '<option value="{{ $ft->id }}_{{ $ft->field_type}}" @if($ft->field_type == "select") selected  @endif>{{ $ft->field_type }}</option>'+
+                                '@endforeach'+
+                                '</select>'+
+                                '</div>'+
+                                '</div>'+
+                                '<div class="col-sm-6 col-md-6">'+
+                                '<div class="form-group">'+
+                                '<label class="form-label">Validation</label>'+
+                                '<div class="form-group"  style="border: 1px solid #6b6f802e;border-radius: 4px; padding:4px;">'+
+                                '<div class="custom-controls-stacked">'+
+                                '@foreach($fieldValidation as $fv)'+
+                                '<label class="custom-control custom-radio">'+
+                                '<input @if($fv->validator_name == "required") checked @endif type="radio" id="selectValidatorName{{ $fv->id }}' + response.fid + '" name="select_validator_name' + response.fid + '" onchange="getFieldValidationValue(' + response.fid + ',{{$fv->id}})" value="{{ $fv->id }}" class="custom-control-input">'+
+                                '<span class="custom-control-label" for="selectValidatorName{{ $fv->id }}' + response.fid + '">{{ $fv->validator_name }}</span>'+
+                                '</label>'+
+                                '@endforeach'+
+                                '</div>'+
+                                '</div>'+
+                                '<div id="mapDone'+response.fid +'">'+
+                                '<span>Map to SIS : </span> <span id="studentDF'+response.fid +'"></span>'+
+                                '</div>'+
+                                '<div id="mapNotDone'+response.fid +'">'+
+                                '<select class="form-control custom-select select2-show-search" data-field-id="'+response.fid +'" style="width: 403px;border: 1px solid #ced4da" onchange=mapToStudent(this,"'+response.fid +'","'+response.fid +'")>'+
+                                '<option value="0">--Select--</option>'+
+                                '@foreach($studentDynamicField as $sdf)'+
+                                '<option class="SIS{{$sdf->id}}" value="{{ $sdf-> id }}_{{ $sdf->label_name}}">{{ $sdf->label_name }}</option>'+
+                                '@endforeach'+
+                                '</select>'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '<div class="col-sm-6 col-md-6">'+
+                                '<div class="form-group enable-radio" hidden>'+
+                                '<label class="form-label">Rules</label>'+
+                                '<div class="form-group " style="border: 1px solid #6b6f802e;border-radius: 4px; padding:4px;">'+
+                                '<div class="custom-controls-stacked">'+
+                                '@foreach($fieldRule as $fr)'+
+                                '<label class="custom-control custom-radio">'+
+                                '<input type="radio" id="selectRuleType{{ $fr->id }}' + response.fid + '" onchange="getFieldRuleValue(' + response.fid + ',{{$fr->id}})" name="select_rule_type '+ response.fid + '" value="{{ $fr->id }}" class="custom-control-input">'+
+                                '<span class="custom-control-label">{{ $fr->rule_type }}</span>'+
+                                '</label>'+
+                                '@endforeach'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '<div class="form-group enable-option">'+
+                                '<div class="col-sm">'+
+                                '<div class="row">'+
+                                '<div class="col-sm">Create Options</div>'+
+                                '<div class="col-sm" align="right">'+
+                                '<div onclick=createOption("field' + countId + '")></div>'+
+                                '</div>'+
+                                '</div>'+
+                                '<div class="row">'+
+                                '<div class="col-sm option-panel" style="border: 1px solid lightgray">'+
+                                '<input type="text" value="" class="form-control" onblur="createOption(this,' + response.fid + ')" placeholder="Option1, Option2, Option3">'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'
+                            );
+                            if(flag==false) {
+                                saveNewFieldPositions();
+                                flag = true
+                            }
+                        },
+                        error: function () {
+                            console.log('error in creating Select Field')
+
+
+                            $('#groupPanel' + countId).slideDown(300)
+                            setTimeout("$('#groupPanel'+countId).slideUp(300)", 2000);
+
+
+                        }
+                    })
+                } else {
+                    qq = 0;
+                }
+            }
+
+            else if (txt == 'Text area') {
+                if (qq == 1) {
+                    $.ajax({
+                        method      : "POST",
+                        url         : "{{route('save-new-dynamic-field')}}",
+                        dataType    : "json",
+                        data        : {
+                            label_name      : "New field",
+                            dynamic_group   : dg,
+                            field_type      : tTextareaId,
+                            field_validation: vRequired,
+                            "_token"        : "{{ csrf_token() }}"
+                        },
+                        beforeSend: function () {
+                            console.log("Before Send")
+
+                        },
+                        success: function (response) {
+                            console.log('dynamic Text Area created')
+                            $(ui.draggable).attr('id', 'fieldPanel' + countId);
+                            $(ui.draggable).attr('data-index', +response.fid);
+                            $(ui.draggable).attr('style', 'width:100%;height:auto');
+                            $(ui.draggable).attr('class', 'panel panel-default mb-4');
+                            $(ui.draggable).html(
+                                '<div class="panel-heading1">'+
+                                '<div class="expanel-heading clearfix align-items-center" style="background-color: #E3F2FD">'+
+                                '<span style="color: #6b6f80">'+
+                                '<label id="label-field' + response.fid + '">' + response.label_name + '</label>'+
+                                '<sup><label id="label-star' + response.fid + '" style="color:#FF0000">*</label></sup>'+
+                                '</span>'+
+                                '<label id="label' + response.fid + '" style="color:#00008B"></label>'+
+                                '<div class="float-right">'+
+                                '<label class="custom-switch">'+
+                                '<span class="custom-switch-description"></span> &nbsp;'+
+                                '<input type="checkbox" name="custom-switch-checkbox" checked class="custom-switch-input dyFieldStatus" data-field-id="'+response.fid+'">'+
+                                '<span class="custom-switch-indicator"></span>'+
+                                '</label>   &nbsp;'+
+                                '<button class="btn btn-sm btn-primary" type="button"><i class="fa fa-trash-o" onclick=ajaxDeleteField("fieldPanel' + countId + '",' + response.fid + ')></i></button>'+
+                                '<button class="btn btn-sm btn-primary" type="button" data-toggle="collapse" data-target="#field' + countId + '" aria-expanded="false" aria-controls="newcollapse01"><i class="fa fa-bars"></i></button>'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '<div id="field' + countId + '" class="panel-collapse collapse" role="tabpanel" aria-expanded="false">'+
+                                '<div class="panel-body">'+
+                                '<div class="row">'+
+                                '<div class="col-sm-6 col-md-6">'+
+                                '<div class="form-group">'+
+                                '<label class="form-label">Label name</label>'+
+                                '<input type="text" data-field-id="'+ response.fid +'" onclick=labelNameOnInputFunction(this,label'+ response.fid +') onblur="labelNameOnBlurFunction(this,' + response.fid + ')" value="' + response.label_name + '" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" placeholder="Label name">'+
+                                '</div>'+
+                                '</div>'+
+                                '<div class="col-sm-6 col-md-6">'+
+                                '<div class="form-group">'+
+                                '<label class="form-label">Field Type</label>'+
+                                '<select class="form-control custom-select select2-show-search" style="width: 400px;border: 1px solid #ced4da" data-field-id="' + response.fid + '" onchange=getFieldTypeValue(this,"' + response.fid + '","' + countId + '")>'+
+                                '@foreach($fieldType as $ft)'+
+                                '<option value="{{ $ft->id }}_{{ $ft->field_type}}" @if($ft->field_type == "textarea") selected  @endif>{{ $ft->field_type }}</option>'+
+                                '@endforeach'+
+                                '</select>'+
+                                '</div>'+
+                                '</div>'+
+                                '<div class="col-sm-6 col-md-6">'+
+                                '<div class="form-group">'+
+                                '<label class="form-label">Validation</label>'+
+                                '<div class="form-group"  style="border: 1px solid #6b6f802e;border-radius: 4px; padding:4px;">'+
+                                '<div class="custom-controls-stacked">'+
+                                '@foreach($fieldValidation as $fv)'+
+                                '<label class="custom-control custom-radio">'+
+                                '<input @if($fv->validator_name == "required") checked @endif type="radio" id="selectValidatorName{{ $fv->id }}' + response.fid + '" name="select_validator_name' + response.fid + '" onchange="getFieldValidationValue(' + response.fid + ',{{$fv->id}})" value="{{ $fv->id }}" class="custom-control-input">'+
+                                '<span class="custom-control-label" for="selectValidatorName{{ $fv->id }}' + response.fid + '">{{ $fv->validator_name }}</span>'+
+                                '</label>'+
+                                '@endforeach'+
+                                '</div>'+
+                                '</div>'+
+                                '<div id="mapDone'+response.fid +'">'+
+                                '<span>Map to SIS : </span> <span id="studentDF'+response.fid +'"></span>'+
+                                '</div>'+
+                                '<div id="mapNotDone'+response.fid +'">'+
+                                '<select class="form-control custom-select select2-show-search" data-field-id="'+response.fid +'" style="width: 403px;border: 1px solid #ced4da" onchange=mapToStudent(this,"'+response.fid +'","'+response.fid +'")>'+
+                                '<option value="0">--Select--</option>'+
+                                '@foreach($studentDynamicField as $sdf)'+
+                                '<option class="SIS{{$sdf->id}}" value="{{ $sdf-> id }}_{{ $sdf->label_name}}">{{ $sdf->label_name }}</option>'+
+                                '@endforeach'+
+                                '</select>'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '<div class="col-sm-6 col-md-6">'+
+                                '<div class="form-group enable-radio" hidden>'+
+                                '<label class="form-label">Rules</label>'+
+                                '<div class="form-group " style="border: 1px solid #6b6f802e;border-radius: 4px; padding:4px;">'+
+                                '<div class="custom-controls-stacked">'+
+                                '@foreach($fieldRule as $fr)'+
+                                '<label class="custom-control custom-radio">'+
+                                '<input type="radio" id="selectRuleType{{ $fr->id }}' + response.fid + '" onchange="getFieldRuleValue(' + response.fid + ',{{$fr->id}})" name="select_rule_type '+ response.fid + '" value="{{ $fr->id }}" class="custom-control-input">'+
+                                '<span class="custom-control-label">{{ $fr->rule_type }}</span>'+
+                                '</label>'+
+                                '@endforeach'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '<div class="form-group enable-option" hidden>'+
+                                '<div class="col-sm">'+
+                                '<div class="row">'+
+                                '<div class="col-sm">Create Options</div>'+
+                                '<div class="col-sm" align="right">'+
+                                '<div onclick=createOption("field' + countId + '")></div>'+
+                                '</div>'+
+                                '</div>'+
+                                '<div class="row">'+
+                                '<div class="col-sm option-panel" style="border: 1px solid lightgray">'+
+                                '<input type="text" value="" class="form-control" onblur="createOption(this,' + response.fid + ')" placeholder="Option1, Option2, Option3">'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'
+                            );
+                            if(flag==false) {
+                                saveNewFieldPositions();
+                                flag = true
+                            }
+                        },
+                        error: function () {
+                            console.log('error in creating Text Area')
+
+
+                            $('#groupPanel' + countId).slideDown(300)
+                            setTimeout("$('#groupPanel'+countId).slideUp(300)", 2000);
+
+
+                        }
+                    })
+                } else {
+                    qq = 0;
+                }
+            }
+
+            else if (txt == 'File') {
+                if (qq == 1) {
+                    $.ajax({
+                        method      : "POST",
+                        url         : "{{route('save-new-dynamic-field')}}",
+                        dataType    : "json",
+                        data        : {
+                            label_name      : "New field",
+                            dynamic_group   : dg,
+                            field_type      : tTextareaId,
+                            field_validation: vRequired,
+                            "_token"        : "{{ csrf_token() }}"
+                        },
+                        beforeSend: function () {
+                            console.log("Before Send")
+
+                        },
+                        success: function (response) {
+                            console.log('dynamic Text Area created')
+                            $(ui.draggable).attr('id', 'fieldPanel' + countId);
+                            $(ui.draggable).attr('data-index', +response.fid);
+                            $(ui.draggable).attr('style', 'width:100%;height:auto');
+                            $(ui.draggable).attr('class', 'panel panel-default mb-4');
+                            $(ui.draggable).html(
+                                '<div class="panel-heading1">'+
+                                '<div class="expanel-heading clearfix align-items-center" style="background-color: #E3F2FD">'+
+                                '<span style="color: #6b6f80">'+
+                                '<label id="label-field' + response.fid + '">' + response.label_name + '</label>'+
+                                '<sup><label id="label-star' + response.fid + '" style="color:#FF0000">*</label></sup>'+
+                                '</span>'+
+                                '<label id="label' + response.fid + '" style="color:#00008B"></label>'+
+                                '<div class="float-right">'+
+                                '<label class="custom-switch">'+
+                                '<span class="custom-switch-description"></span> &nbsp;'+
+                                '<input type="checkbox" name="custom-switch-checkbox" checked class="custom-switch-input dyFieldStatus" data-field-id="'+response.fid+'">'+
+                                '<span class="custom-switch-indicator"></span>'+
+                                '</label>   &nbsp;'+
+                                '<button class="btn btn-sm btn-primary" type="button"><i class="fa fa-trash-o" onclick=ajaxDeleteField("fieldPanel' + countId + '",' + response.fid + ')></i></button>'+
+                                '<button class="btn btn-sm btn-primary" type="button" data-toggle="collapse" data-target="#field' + countId + '" aria-expanded="false" aria-controls="newcollapse01"><i class="fa fa-bars"></i></button>'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '<div id="field' + countId + '" class="panel-collapse collapse" role="tabpanel" aria-expanded="false">'+
+                                '<div class="panel-body">'+
+                                '<div class="row">'+
+                                '<div class="col-sm-6 col-md-6">'+
+                                '<div class="form-group">'+
+                                '<label class="form-label">Label name</label>'+
+                                '<input type="text" data-field-id="'+ response.fid +'" onclick=labelNameOnInputFunction(this,label'+ response.fid +') onblur="labelNameOnBlurFunction(this,' + response.fid + ')" value="' + response.label_name + '" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" placeholder="Label name">'+
+                                '</div>'+
+                                '</div>'+
+                                '<div class="col-sm-6 col-md-6">'+
+                                '<div class="form-group">'+
+                                '<label class="form-label">Field Type</label>'+
+                                '<select class="form-control custom-select select2-show-search" style="width: 400px;border: 1px solid #ced4da" data-field-id="' + response.fid + '" onchange=getFieldTypeValue(this,"' + response.fid + '","' + countId + '")>'+
+                                '@foreach($fieldType as $ft)'+
+                                '<option value="{{ $ft->id }}_{{ $ft->field_type}}" @if($ft->field_type == "file") selected  @endif>{{ $ft->field_type }}</option>'+
+                                '@endforeach'+
+                                '</select>'+
+                                '</div>'+
+                                '</div>'+
+                                '<div class="col-sm-6 col-md-6">'+
+                                '<div class="form-group">'+
+                                '<label class="form-label">Validation</label>'+
+                                '<div class="form-group"  style="border: 1px solid #6b6f802e;border-radius: 4px; padding:4px;">'+
+                                '<div class="custom-controls-stacked">'+
+                                '@foreach($fieldValidation as $fv)'+
+                                '<label class="custom-control custom-radio">'+
+                                '<input @if($fv->validator_name == "required") checked @endif type="radio" id="selectValidatorName{{ $fv->id }}' + response.fid + '" name="select_validator_name' + response.fid + '" onchange="getFieldValidationValue(' + response.fid + ',{{$fv->id}})" value="{{ $fv->id }}" class="custom-control-input">'+
+                                '<span class="custom-control-label" for="selectValidatorName{{ $fv->id }}' + response.fid + '">{{ $fv->validator_name }}</span>'+
+                                '</label>'+
+                                '@endforeach'+
+                                '</div>'+
+                                '</div>'+
+                                '<div id="mapDone'+response.fid +'">'+
+                                '<span>Map to SIS : </span> <span id="studentDF'+response.fid +'"></span>'+
+                                '</div>'+
+                                '<div id="mapNotDone'+response.fid +'">'+
+                                '<select class="form-control custom-select select2-show-search" data-field-id="'+response.fid +'" style="width: 403px;border: 1px solid #ced4da" onchange=mapToStudent(this,"'+response.fid +'","'+response.fid +'")>'+
+                                '<option value="0">--Select--</option>'+
+                                '@foreach($studentDynamicField as $sdf)'+
+                                '<option class="SIS{{$sdf->id}}" value="{{ $sdf-> id }}_{{ $sdf->label_name}}">{{ $sdf->label_name }}</option>'+
+                                '@endforeach'+
+                                '</select>'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '<div class="col-sm-6 col-md-6">'+
+                                '<div class="form-group enable-radio" hidden>'+
+                                '<label class="form-label">Rules</label>'+
+                                '<div class="form-group " style="border: 1px solid #6b6f802e;border-radius: 4px; padding:4px;">'+
+                                '<div class="custom-controls-stacked">'+
+                                '@foreach($fieldRule as $fr)'+
+                                '<label class="custom-control custom-radio">'+
+                                '<input type="radio" id="selectRuleType{{ $fr->id }}' + response.fid + '" onchange="getFieldRuleValue(' + response.fid + ',{{$fr->id}})" name="select_rule_type '+ response.fid + '" value="{{ $fr->id }}" class="custom-control-input">'+
+                                '<span class="custom-control-label">{{ $fr->rule_type }}</span>'+
+                                '</label>'+
+                                '@endforeach'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '<div class="form-group enable-option" hidden>'+
+                                '<div class="col-sm">'+
+                                '<div class="row">'+
+                                '<div class="col-sm">Create Options</div>'+
+                                '<div class="col-sm" align="right">'+
+                                '<div onclick=createOption("field' + countId + '")></div>'+
+                                '</div>'+
+                                '</div>'+
+                                '<div class="row">'+
+                                '<div class="col-sm option-panel" style="border: 1px solid lightgray">'+
+                                '<input type="text" value="" class="form-control" onblur="createOption(this,' + response.fid + ')" placeholder="Option1, Option2, Option3">'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'
+                            );
+                            if(flag==false) {
+                                saveNewFieldPositions();
+                                flag = true
+                            }
+                        },
+                        error: function () {
+                            console.log('error in creating Text Area')
+
+
+                            $('#groupPanel' + countId).slideDown(300)
+                            setTimeout("$('#groupPanel'+countId).slideUp(300)", 2000);
+
+
+                        }
+                    })
+                } else {
+                    qq = 0;
+                }
+            }
+
+            else if (txt == 'Check box') {
+                if (qq == 1) {
+                    $.ajax({
+                        method      : "POST",
+                        url         : "{{route('save-new-dynamic-field')}}",
+                        dataType    : "json",
+                        data        : {
+                            label_name: "New field",
+                            dynamic_group: dg,
+                            //field_rule: tSelectId,
+                            field_type: tCheckboxId,
+                            field_validation: vRequired,
+                            "_token": "{{ csrf_token() }}"
+                        },
+                        beforeSend: function () {
+                            console.log("Before Send")
+                        },
+                        success: function (response) {
+                            console.log('dynamic Check Box created')
+                            $(ui.draggable).attr('id', 'fieldPanel' + countId);
+                            $(ui.draggable).attr('data-index', +response.fid);
+                            $(ui.draggable).attr('style', 'width:100%;height:auto');
+                            $(ui.draggable).attr('class', 'panel panel-default mb-4');
+                            $(ui.draggable).html(
+                                '<div class="panel-heading1">'+
+                                '<div class="expanel-heading clearfix align-items-center" style="background-color: #E3F2FD">'+
+                                '<span style="color: #6b6f80">'+
+                                '<label id="label-field' + response.fid + '">' + response.label_name + '</label>'+
+                                '<sup><label id="label-star' + response.fid + '" style="color:#FF0000">*</label></sup>'+
+                                '</span>'+
+                                '<label id="label' + response.fid + '" style="color:#00008B"></label>'+
+                                '<div class="float-right">'+
+                                '<label class="custom-switch">'+
+                                '<span class="custom-switch-description"></span> &nbsp;'+
+                                '<input type="checkbox" name="custom-switch-checkbox" checked class="custom-switch-input dyFieldStatus" data-field-id="'+response.fid+'">'+
+                                '<span class="custom-switch-indicator"></span>'+
+                                '</label>   &nbsp;'+
+                                '<button class="btn btn-sm btn-primary" type="button"><i class="fa fa-trash-o" onclick=ajaxDeleteField("fieldPanel' + countId + '",' + response.fid + ')></i></button>'+
+                                '<button class="btn btn-sm btn-primary" type="button" data-toggle="collapse" data-target="#field' + countId + '" aria-expanded="false" aria-controls="newcollapse01"><i class="fa fa-bars"></i></button>'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '<div id="field' + countId + '" class="panel-collapse collapse" role="tabpanel" aria-expanded="false">'+
+                                '<div class="panel-body">'+
+                                '<div class="row">'+
+                                '<div class="col-sm-6 col-md-6">'+
+                                '<div class="form-group">'+
+                                '<label class="form-label">Label name</label>'+
+                                '<input type="text" data-field-id="'+ response.fid +'" onclick=labelNameOnInputFunction(this,label'+ response.fid +') onblur="labelNameOnBlurFunction(this,' + response.fid + ')" value="' + response.label_name + '" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" placeholder="Label name">'+
+                                '</div>'+
+                                '</div>'+
+                                '<div class="col-sm-6 col-md-6">'+
+                                '<div class="form-group">'+
+                                '<label class="form-label">Field Type</label>'+
+                                '<select class="form-control custom-select select2-show-search" style="width: 400px;border: 1px solid #ced4da" data-field-id="' + response.fid + '" onchange=getFieldTypeValue(this,"' + response.fid + '","' + countId + '")>'+
+                                '@foreach($fieldType as $ft)'+
+                                '<option value="{{ $ft->id }}_{{ $ft->field_type}}" @if($ft->field_type == "checkbox") selected  @endif>{{ $ft->field_type }}</option>'+
+                                '@endforeach'+
+                                '</select>'+
+                                '</div>'+
+                                '</div>'+
+                                '<div class="col-sm-6 col-md-6">'+
+                                '<div class="form-group">'+
+                                '<label class="form-label">Validation</label>'+
+                                '<div class="form-group"  style="border: 1px solid #6b6f802e;border-radius: 4px; padding:4px;">'+
+                                '<div class="custom-controls-stacked">'+
+                                '@foreach($fieldValidation as $fv)'+
+                                '<label class="custom-control custom-radio">'+
+                                '<input @if($fv->validator_name == "required") checked @endif type="radio" id="selectValidatorName{{ $fv->id }}' + response.fid + '" name="select_validator_name' + response.fid + '" onchange="getFieldValidationValue(' + response.fid + ',{{$fv->id}})" value="{{ $fv->id }}" class="custom-control-input">'+
+                                '<span class="custom-control-label" for="selectValidatorName{{ $fv->id }}' + response.fid + '">{{ $fv->validator_name }}</span>'+
+                                '</label>'+
+                                '@endforeach'+
+                                '</div>'+
+                                '</div>'+
+                                '<div id="mapDone'+response.fid +'">'+
+                                '<span>Map to SIS : </span> <span id="studentDF'+response.fid +'"></span>'+
+                                '</div>'+
+                                '<div id="mapNotDone'+response.fid +'">'+
+                                '<select class="form-control custom-select select2-show-search" data-field-id="'+response.fid +'" style="width: 403px;border: 1px solid #ced4da" onchange=mapToStudent(this,"'+response.fid +'","'+response.fid +'")>'+
+                                '<option value="0">--Select--</option>'+
+                                '@foreach($studentDynamicField as $sdf)'+
+                                '<option class="SIS{{$sdf->id}}" value="{{ $sdf-> id }}_{{ $sdf->label_name}}">{{ $sdf->label_name }}</option>'+
+                                '@endforeach'+
+                                '</select>'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '<div class="col-sm-6 col-md-6">'+
+                                '<div class="form-group enable-radio" hidden>'+
+                                '<label class="form-label">Rules</label>'+
+                                '<div class="form-group " style="border: 1px solid #6b6f802e;border-radius: 4px; padding:4px;">'+
+                                '<div class="custom-controls-stacked">'+
+                                '@foreach($fieldRule as $fr)'+
+                                '<label class="custom-control custom-radio">'+
+                                '<input type="radio" id="selectRuleType{{ $fr->id }}' + response.fid + '" onchange="getFieldRuleValue(' + response.fid + ',{{$fr->id}})" name="select_rule_type '+ response.fid + '" value="{{ $fr->id }}" class="custom-control-input">'+
+                                '<span class="custom-control-label">{{ $fr->rule_type }}</span>'+
+                                '</label>'+
+                                '@endforeach'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '<div class="form-group enable-option" >'+
+                                '<div class="col-sm">'+
+                                '<div class="row">'+
+                                '<div class="col-sm">Create Options</div>'+
+                                '<div class="col-sm" align="right">'+
+                                '<div onclick=createOption("field' + countId + '")></div>'+
+                                '</div>'+
+                                '</div>'+
+                                '<div class="row">'+
+                                '<div class="col-sm option-panel" style="border: 1px solid lightgray">'+
+                                '<input type="text" value="" class="form-control" onblur="createOption(this,' + response.fid + ')" placeholder="Option1, Option2, Option3">'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'
+                            );
+                            if(flag==false) {
+                                saveNewFieldPositions();
+                                flag = true
+                            }
+                        },
+                        error: function () {
+                            console.log('error in creating Check Box')
+
+
+                            $('#groupPanel' + countId).slideDown(300)
+                            setTimeout("$('#groupPanel'+countId).slideUp(300)", 2000);
+
+
+                        }
+                    })
+                } else {
+                    qq = 0;
+                }
+            }
+
+            else if (txt == 'Radio button') {
+                if (qq == 1) {
+                    $.ajax({
+                        method      : "POST",
+                        url         : "{{route('save-new-dynamic-field')}}",
+                        dataType    : "json",
+                        data        : {
+                            label_name      : "New field",
+                            dynamic_group   : dg,
+                            field_type      : tRadioId,
+                            field_validation: vRequired,
+                            "_token"        : "{{ csrf_token() }}"
+                        },
+                        beforeSend: function () {
+                            console.log("Before Send")
+
+                        },
+                        success: function (response) {
+                            console.log('dynamic Radio Box created')
+                            $(ui.draggable).attr('id', 'fieldPanel' + countId);
+                            $(ui.draggable).attr('data-index', +response.fid);
+                            $(ui.draggable).attr('style', 'width:100%;height:auto');
+                            $(ui.draggable).attr('class', 'panel panel-default mb-4');
+                            $(ui.draggable).html(
+                                '<div class="panel-heading1">'+
+                                '<div class="expanel-heading clearfix align-items-center" style="background-color: #E3F2FD">'+
+                                '<span style="color: #6b6f80">'+
+                                '<label id="label-field' + response.fid + '">' + response.label_name + '</label>'+
+                                '<sup><label id="label-star' + response.fid + '" style="color:#FF0000">*</label></sup>'+
+                                '</span>'+
+                                '<label id="label' + response.fid + '" style="color:#00008B"></label>'+
+                                '<div class="float-right">'+
+                                '<label class="custom-switch">'+
+                                '<span class="custom-switch-description"></span> &nbsp;'+
+                                '<input type="checkbox" name="custom-switch-checkbox" checked class="custom-switch-input dyFieldStatus" data-field-id="'+response.fid+'">'+
+                                '<span class="custom-switch-indicator"></span>'+
+                                '</label>   &nbsp;'+
+                                '<button class="btn btn-sm btn-primary" type="button"><i class="fa fa-trash-o" onclick=ajaxDeleteField("fieldPanel' + countId + '",' + response.fid + ')></i></button>'+
+                                '<button class="btn btn-sm btn-primary" type="button" data-toggle="collapse" data-target="#field' + countId + '" aria-expanded="false" aria-controls="newcollapse01"><i class="fa fa-bars"></i></button>'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '<div id="field' + countId + '" class="panel-collapse collapse" role="tabpanel" aria-expanded="false">'+
+                                '<div class="panel-body">'+
+                                '<div class="row">'+
+                                '<div class="col-sm-6 col-md-6">'+
+                                '<div class="form-group">'+
+                                '<label class="form-label">Label name</label>'+
+                                '<input type="text" data-field-id="'+ response.fid +'" onclick=labelNameOnInputFunction(this,label'+ response.fid +') onblur="labelNameOnBlurFunction(this,' + response.fid + ')" value="' + response.label_name + '" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" placeholder="Label name">'+
+                                '</div>'+
+                                '</div>'+
+                                '<div class="col-sm-6 col-md-6">'+
+                                '<div class="form-group">'+
+                                '<label class="form-label">Field Type</label>'+
+                                '<select class="form-control custom-select select2-show-search" style="width: 400px;border: 1px solid #ced4da" data-field-id="' + response.fid + '" onchange=getFieldTypeValue(this,"' + response.fid + '","' + countId + '")>'+
+                                '@foreach($fieldType as $ft)'+
+                                '<option value="{{ $ft->id }}_{{ $ft->field_type}}" @if($ft->field_type == "radio") selected  @endif>{{ $ft->field_type }}</option>'+
+                                '@endforeach'+
+                                '</select>'+
+                                '</div>'+
+                                '</div>'+
+                                '<div class="col-sm-6 col-md-6">'+
+                                '<div class="form-group">'+
+                                '<label class="form-label">Validation</label>'+
+                                '<div class="form-group"  style="border: 1px solid #6b6f802e;border-radius: 4px; padding:4px;">'+
+                                '<div class="custom-controls-stacked">'+
+                                '@foreach($fieldValidation as $fv)'+
+                                '<label class="custom-control custom-radio">'+
+                                '<input @if($fv->validator_name == "required") checked @endif type="radio" id="selectValidatorName{{ $fv->id }}' + response.fid + '" name="select_validator_name' + response.fid + '" onchange="getFieldValidationValue(' + response.fid + ',{{$fv->id}})" value="{{ $fv->id }}" class="custom-control-input">'+
+                                '<span class="custom-control-label" for="selectValidatorName{{ $fv->id }}' + response.fid + '">{{ $fv->validator_name }}</span>'+
+                                '</label>'+
+                                '@endforeach'+
+                                '</div>'+
+                                '</div>'+
+                                '<div id="mapDone'+response.fid +'">'+
+                                '<span>Map to SIS : </span> <span id="studentDF'+response.fid +'"></span>'+
+                                '</div>'+
+                                '<div id="mapNotDone'+response.fid +'">'+
+                                '<select class="form-control custom-select select2-show-search" data-field-id="'+response.fid +'" style="width: 403px;border: 1px solid #ced4da" onchange=mapToStudent(this,"'+response.fid +'","'+response.fid +'")>'+
+                                '<option value="0">--Select--</option>'+
+                                '@foreach($studentDynamicField as $sdf)'+
+                                '<option class="SIS{{$sdf->id}}" value="{{ $sdf-> id }}_{{ $sdf->label_name}}">{{ $sdf->label_name }}</option>'+
+                                '@endforeach'+
+                                '</select>'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '<div class="col-sm-6 col-md-6">'+
+                                '<div class="form-group enable-radio" hidden>'+
+                                '<label class="form-label">Rules</label>'+
+                                '<div class="form-group " style="border: 1px solid #6b6f802e;border-radius: 4px; padding:4px;">'+
+                                '<div class="custom-controls-stacked">'+
+                                '@foreach($fieldRule as $fr)'+
+                                '<label class="custom-control custom-radio">'+
+                                '<input type="radio" id="selectRuleType{{ $fr->id }}' + response.fid + '" onchange="getFieldRuleValue(' + response.fid + ',{{$fr->id}})" name="select_rule_type '+ response.fid + '" value="{{ $fr->id }}" class="custom-control-input">'+
+                                '<span class="custom-control-label">{{ $fr->rule_type }}</span>'+
+                                '</label>'+
+                                '@endforeach'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '<div class="form-group enable-option" >'+
+                                '<div class="col-sm">'+
+                                '<div class="row">'+
+                                '<div class="col-sm">Create Options</div>'+
+                                '<div class="col-sm" align="right">'+
+                                '<div onclick=createOption("field' + countId + '")></div>'+
+                                '</div>'+
+                                '</div>'+
+                                '<div class="row">'+
+                                '<div class="col-sm option-panel" style="border: 1px solid lightgray">'+
+                                '<input type="text" value="" class="form-control" onblur="createOption(this,' + response.fid + ')" placeholder="Option1, Option2, Option3">'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'+
+                                '</div>'
+                            );
+                            if(flag==false) {
+                                saveNewFieldPositions();
+                                flag = true
+                            }
+                        },
+                        error: function () {
+                            console.log('error in creating Check Box')
+
+
+                            $('#groupPanel' + countId).slideDown(300)
+                            setTimeout("$('#groupPanel'+countId).slideUp(300)", 2000);
+
+
+                        }
+                    })
+                } else {
+                    qq = 0;
+                }
+            }
+
+            else{
+                alert('other ..');
+            }
+
+            countId++;
+        }
+    });
+
+    countId++;
+}
+
+function getFieldTypeValue(val, xx, divId,mytype) {
+    var tempVal = $(val).val().split('_')[1];
+    var tempId  = $(val).val().split('_')[0];
+    var tempFId = $(val).data('field-id');
+    var dfid    = xx;
+    if (tempVal!==mytype){
+        console.log(tempId + " ----- " + tempVal + " --- " + dfid + " --- " + divId+"--->"+mytype);
+        var url1  =     '{{route('dynamic-field-type-change',[":id",":tid"])}}';
+        url1      =     url1.replace(':id', dfid);
+        url1      =     url1.replace(':tid', tempId);
+
+        if (tempVal == 'select' || tempVal == 'radio' || tempVal == 'checkbox') {
+            $.ajax({
+                method      :  "PUT",
+                url         :  url1,
+                dataType    :  "json",
+                data        : {
+                    field_type  :   tempId,
+                    "_token"    :   "{{ csrf_token() }}",
+                },
+                beforeSend: function () {
+                    console.log("before send: "+tempVal);
+                },
+                success: function (response) {
+                    console.log("Field type updated to "+tempVal);
+                    $("#label" + dfid).html("");
+                    $("#label" + dfid).fadeIn();
+                    $("#label" + dfid).html("Field type updated to "+tempVal);
+                    $("#label" + dfid).fadeOut(3000);
+                    $('#fieldPanel' + divId).find('.enable-radio').prop('hidden', true);
+                    $('#fieldPanel' + divId).find('.enable-option').prop('hidden', false);
+                },
+                error: function () {
+                    console.log("error");
+                }
+            })
+
+        } else if (tempVal == 'textarea') {
+            $.ajax({
+                method      : "PUT",
+                url         : url1,
+                dataType    : "json",
+                data        : {
+                    field_type: tempId,
+                    "_token": "{{ csrf_token() }}",
+                },
+                beforeSend: function () {
+                    console.log("before send: textarea");
+                },
+                success: function (response) {
+                    console.log("Field type updated to textarea");
+                    $("#label" + dfid).html("");
+                    $("#label" + dfid).fadeIn();
+                    $("#label" + dfid).html("Field type updated to textarea");
+                    $("#label" + dfid).fadeOut(3000);
+
+                    $('#fieldPanel' + divId).find('.enable-radio').prop('hidden', true);
+                    $('#fieldPanel' + divId).find('.enable-option').prop('hidden', true);
+                },
+                error: function () {
+                    console.log("error....To textarea");
+                }
+            })
+        }
+        else if (tempVal == 'file') {
+            $.ajax({
+                method      : "PUT",
+                url         : url1,
+                dataType    : "json",
+                data        : {
+                    field_type: tempId,
+                    "_token": "{{ csrf_token() }}",
+                },
+                beforeSend: function () {
+                    console.log("before send: file");
+                },
+                success: function (response) {
+                    console.log("Field type updated to file");
+                    $("#label" + dfid).html("");
+                    $("#label" + dfid).fadeIn();
+                    $("#label" + dfid).html("Field type updated to file");
+                    $("#label" + dfid).fadeOut(3000);
+
+                    $('#fieldPanel' + divId).find('.enable-radio').prop('hidden', true);
+                    $('#fieldPanel' + divId).find('.enable-option').prop('hidden', true);
+                },
+                error: function () {
+                    console.log("error....To file");
+                }
+            })
+        }
+        else if (tempVal == 'text') {
+            $.ajax({
+                method      : "PUT",
+                url         : url1,
+                dataType    : "json",
+                data        : {
+                    field_type: tempId,
+                    field_name:tempVal,
+                    "_token": "{{ csrf_token() }}",
+                },
+                beforeSend: function () {
+                    console.log("before send: text");
+                },
+                success: function (response) {
+                    console.log("Field type updated to text");
+                    $("#label" + dfid).html("");
+                    $("#label" + dfid).fadeIn();
+                    $("#label" + dfid).html("Field type updated to text");
+                    $("#label" + dfid).fadeOut(3000);
+                    $('#fieldPanel' + divId).find('.enable-radio').prop('hidden', false);
+                    $('#fieldPanel' + divId).find('.enable-option').prop('hidden', true);
+                },
+                error: function () {
+                    console.log("error....To text");
+                }
+            })
+        }
+        else {}
+    }
+}

@@ -1,0 +1,1 @@
+{"result":{"text":"H to the power of 2 O end exponent"},"status":"ok"}

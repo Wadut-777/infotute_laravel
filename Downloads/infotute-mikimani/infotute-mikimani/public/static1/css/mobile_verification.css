@@ -1,0 +1,14 @@
+.form-group input[type=file] {
+    opacity: 1;
+    position: relative;
+}
+a.otpCss:hover {
+    border: none!important;
+    border-radius:0!important;
+    background: #6772E4!important;
+}
+.col-sm-3 a.otpCss {
+    border: none!important;
+    border-radius: 0;
+    transition: all 3s ease;
+}
